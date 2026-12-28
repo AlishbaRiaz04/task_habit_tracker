@@ -69,3 +69,13 @@ def update_task(request, pk):
         form = TaskForm(instance=task)
 
     return render(request, "tracker/update_task.html", {"form": form})
+
+@login_required
+def delete_task(request, pk):
+    task = get_object_or_404(Task, pk=pk, user=request.user)
+
+    if request.method == "POST":
+        task.delete()
+        return redirect("task_list")
+
+    return render(request, "tracker/delete_task.html", {"task": task})

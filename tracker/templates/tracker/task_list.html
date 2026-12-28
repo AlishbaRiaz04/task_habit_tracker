@@ -16,9 +16,11 @@
     {% else %}
         <p>Not completed</p>
     {% endif %}
+    <a href="{% url 'delete_task' task.pk %}">Delete</a>
 
 {% empty %}
     <p>You have no tasks yet.</p>
+
 {% endfor %}
 
 {% endblock %}
