@@ -18,6 +18,16 @@
     {% endif %}
     <a href="{% url 'delete_task' task.pk %}">Delete</a>
 
+    <form method="POST" action="{% url 'toggle_task' task.pk %}">
+    {% csrf_token %}
+
+    {% if task.is_completed %}
+        <button type="submit">Undo</button>
+    {% else %}
+        <button type="submit">Complete</button>
+    {% endif %}
+</form>
+
 {% empty %}
     <p>You have no tasks yet.</p>
 

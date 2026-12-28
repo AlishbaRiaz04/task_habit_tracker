@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import Task, Profile
@@ -79,3 +80,23 @@ def delete_task(request, pk):
         return redirect("task_list")
 
     return render(request, "tracker/delete_task.html", {"task": task})
+
+@login_required
+def toggle_task(request, pk):
+    task = get_object_or_404(
+        Task,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        task.is_completed = not task.is_completed
+
+        if task.is_completed:
+            task.completed_at = timezone.now().date()
+        else:
+            task.completed_at = None
+
+        task.save()
+
+    return redirect("task_list")
