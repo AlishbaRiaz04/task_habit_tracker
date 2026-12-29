@@ -229,3 +229,10 @@ def daily_habit_checklist(request):
             "completions": completions,
         }
     )
+
+@login_required
+def habit_history(request, habit_id):
+    habit=get_object_or_404(Habit, user=request.user, pk=habit_id)
+
+    completion_records=HabitCompletion.objects.filter(habit=habit).order_by("-date")
+    return render(request, "tracker/habit_history.html", {"habit": habit, "completion_records": completion_records})

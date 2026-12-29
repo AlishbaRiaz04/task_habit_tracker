@@ -1,0 +1,25 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}{{ habit.title }} History{% endblock %}
+
+{% block content %}
+
+<h2>{{ habit.title }} — Completion History</h2>
+
+<a href="{% url 'habit_list' %}">Back to Habits</a>
+
+{% for record in completion_records %}
+    <div>
+        <p>Date: {{ record.date }}</p>
+
+        {% if record.completed %}
+            <p>Completed</p>
+        {% else %}
+            <p>Not completed</p>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>No completion history available yet.</p>
+{% endfor %}
+
+{% endblock %}

@@ -18,4 +18,9 @@ urlpatterns = [
         views.daily_habit_checklist,
         name="daily_habit_checklist",
     ),
+    path(
+        "habits/<int:habit_id>/history/",
+        views.habit_history,
+        name="habit_history",
+    ),
 ]
