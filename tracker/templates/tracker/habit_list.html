@@ -9,7 +9,10 @@
 {% for habit in habits %}
     <div>
         <h3>{{ habit.title }}</h3>
-
+        <p>Current streak: {{ habit.current_streak }} days</p>
+        <a href="{% url 'habit_history' habit.id %}">
+            View History
+        </a>
         <p>{{ habit.description }}</p>
         <p>Started: {{ habit.start_date }}</p>
 

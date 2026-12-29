@@ -1,5 +1,7 @@
 from django.db import models
 from django.conf import settings
+from datetime import timedelta
+from django.utils import timezone
 
 class Task(models.Model):
     class Priority(models.TextChoices):
@@ -41,6 +43,34 @@ class Habit(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def current_streak(self):
+        today = timezone.localdate()
+
+        completed_dates = set(
+            self.completion_records.filter(
+                completed=True,
+                date__gte=self.start_date,
+                date__lte=today,
+            ).values_list("date", flat=True)
+        )
+
+        current_date = (
+            today if today in completed_dates
+            else today - timedelta(days=1)
+        )
+
+        streak = 0
+
+        while (
+                current_date >= self.start_date
+                and current_date in completed_dates
+        ):
+            streak += 1
+            current_date -= timedelta(days=1)
+
+        return streak
 
 
 class HabitCompletion(models.Model):
