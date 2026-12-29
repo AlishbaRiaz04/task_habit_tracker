@@ -1,4 +1,4 @@
-from .models import Task
+from .models import Task, Habit
 from django import forms
 
 class TaskForm(forms.ModelForm):
@@ -7,4 +7,15 @@ class TaskForm(forms.ModelForm):
         fields=["title", "description", "priority", "due_date"]
         widgets = {
             "due_date": forms.DateInput(attrs={"type": "date"}),
+        }
+
+
+class HabitForm(forms.ModelForm):
+    class Meta:
+        model = Habit
+        fields = ["title", "description", "start_date"]
+        widgets = {
+            "start_date": forms.DateInput(
+                attrs={"type": "date"}
+            ),
         }

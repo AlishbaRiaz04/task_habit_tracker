@@ -9,4 +9,8 @@ urlpatterns = [
     path("tasks/<int:pk>/update/", views.update_task, name="update_task"),
     path("tasks/<int:pk>/delete/", views.delete_task, name="delete_task"),
     path("tasks/<int:pk>/toggle/", views.toggle_task, name="toggle_task"),
+    path("habits/", views.habit_list, name="habit_list"),
+    path("habits/create/", views.create_habit, name="habit_create"),
+    path("habits/<int:pk>/update/", views.update_habit, name="habit_update"),
+    path("habits/<int:pk>/delete/", views.delete_habit, name="habit_delete"),
 ]

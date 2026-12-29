@@ -1,0 +1,29 @@
+
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<h2>My Habits</h2>
+
+<a href="{% url 'habit_create' %}">Create New Habit</a>
+
+{% for habit in habits %}
+    <div>
+        <h3>{{ habit.title }}</h3>
+
+        <p>{{ habit.description }}</p>
+        <p>Started: {{ habit.start_date }}</p>
+
+        {% if habit.is_active %}
+            <p>Status: Active</p>
+        {% else %}
+            <p>Status: Inactive</p>
+        {% endif %}
+
+        <a href="{% url 'habit_update' habit.pk %}">Edit</a>
+
+        <a href="{% url 'habit_delete' habit.pk %}">Delete</a>
+    </div>
+{% empty %}
+    <p>You haven't created any habits yet.</p>
+{% endfor %}
+{% endblock %}

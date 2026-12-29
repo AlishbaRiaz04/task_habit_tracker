@@ -6,9 +6,8 @@ from django.db import transaction
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import Task, Profile
-from .forms import TaskForm
-
+from .models import Task, Profile, Habit
+from .forms import TaskForm, HabitForm
 
 @login_required
 def task_list(request):
@@ -100,3 +99,81 @@ def toggle_task(request, pk):
         task.save()
 
     return redirect("task_list")
+
+
+
+@login_required
+def habit_list(request):
+    habits = Habit.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
+
+    return render(
+        request,
+        "tracker/habit_list.html",
+        {"habits": habits}
+    )
+
+
+@login_required
+def create_habit(request):
+    if request.method == "POST":
+        form = HabitForm(request.POST)
+
+        if form.is_valid():
+            habit = form.save(commit=False)
+            habit.user = request.user
+            habit.save()
+
+            return redirect("habit_list")
+    else:
+        form = HabitForm()
+
+    return render(
+        request,
+        "tracker/habit_form.html",
+        {"form": form, "page_title": "Create Habit"}
+    )
+
+
+@login_required
+def update_habit(request, pk):
+    habit = get_object_or_404(
+        Habit,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        form = HabitForm(request.POST, instance=habit)
+
+        if form.is_valid():
+            form.save()
+            return redirect("habit_list")
+    else:
+        form = HabitForm(instance=habit)
+
+    return render(
+        request,
+        "tracker/habit_form.html",
+        {"form": form, "page_title": "Update Habit"}
+    )
+
+
+@login_required
+def delete_habit(request, pk):
+    habit = get_object_or_404(
+        Habit,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        habit.delete()
+        return redirect("habit_list")
+
+    return render(
+        request,
+        "tracker/delete_habit.html",
+        {"habit": habit}
+    )
