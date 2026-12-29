@@ -1,0 +1,397 @@
+
+/* =====================================
+   1. GLOBAL STYLES
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --coffee-dark: #4B3428;
+    --coffee: #79563F;
+    --coffee-light: #A17B5B;
+
+    --yellow: #F5E8B8;
+    --yellow-dark: #D6B878;
+
+    --cream: #FFF9E9;
+    --beige: #E9DFD0;
+
+    --text-dark: #35271F;
+    --text-muted: #77685D;
+
+    --white: #FFFFFF;
+    --success: #527A52;
+    --danger: #A64B42;
+
+    --shadow: 0 4px 15px rgba(75, 52, 40, 0.09);
+    --radius: 12px;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+a {
+    color: var(--coffee);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--coffee-dark);
+}
+
+
+/* =====================================
+   2. HEADER AND NAVIGATION
+===================================== */
+
+.site-header {
+    background-color: var(--coffee-dark);
+    box-shadow: var(--shadow);
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    color: var(--yellow);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.brand:hover {
+    color: var(--white);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-links a {
+    color: var(--white);
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--yellow);
+}
+
+.nav-links form {
+    margin: 0;
+}
+
+.register-link {
+    background-color: var(--yellow);
+    color: var(--coffee-dark) !important;
+    padding: 8px 16px;
+    border-radius: 7px;
+}
+
+.register-link:hover {
+    background-color: var(--yellow-dark);
+}
+
+
+/* =====================================
+   3. MAIN CONTENT
+===================================== */
+
+.main-content {
+    width: 90%;
+    max-width: 1100px;
+    min-height: 75vh;
+    margin: 35px auto;
+}
+
+h1, h2, h3 {
+    color: var(--coffee-dark);
+    line-height: 1.3;
+}
+
+h1 {
+    font-size: 32px;
+}
+
+h2 {
+    font-size: 26px;
+}
+
+h3 {
+    font-size: 20px;
+}
+
+p {
+    color: var(--text-muted);
+}
+
+
+/* =====================================
+   4. BUTTONS
+===================================== */
+
+button,
+.button {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+
+    background-color: var(--coffee);
+    color: var(--white);
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+button:hover,
+.button:hover {
+    background-color: var(--coffee-dark);
+    transform: translateY(-1px);
+}
+
+.logout-button {
+    background-color: var(--yellow);
+    color: var(--coffee-dark);
+}
+
+.logout-button:hover {
+    background-color: var(--yellow-dark);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--yellow-dark);
+    outline-offset: 3px;
+}
+
+
+/* =====================================
+   5. FORMS AND INPUTS
+===================================== */
+
+form {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--coffee-dark);
+    font-weight: 600;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 11px 13px;
+    margin-bottom: 15px;
+
+    border: 1px solid var(--beige);
+    border-radius: 8px;
+
+    background-color: var(--white);
+    color: var(--text-dark);
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--coffee-light);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(121, 86, 63, 0.12);
+}
+
+
+/* =====================================
+   6. CARDS AND CONTENT CONTAINERS
+===================================== */
+
+.card,
+.task-card,
+.habit-card {
+    background-color: var(--white);
+    border: 1px solid var(--beige);
+    border-radius: var(--radius);
+
+    padding: 22px;
+    margin-bottom: 18px;
+
+    box-shadow: var(--shadow);
+}
+
+.card h3,
+.task-card h3,
+.habit-card h3 {
+    margin-top: 0;
+}
+
+
+/* =====================================
+   7. STATUS INDICATORS
+===================================== */
+
+.status,
+.active,
+.completed {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.inactive,
+.not-completed {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+
+/* =====================================
+   8. MESSAGES
+===================================== */
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background-color: var(--yellow);
+    color: var(--coffee-dark);
+}
+
+.message.success {
+    background-color: #E3EFDF;
+    color: #355B35;
+}
+
+.message.error {
+    background-color: #F5DEDA;
+    color: #853B34;
+}
+
+.message.warning {
+    background-color: #FFF0C9;
+    color: #76551D;
+}
+
+
+/* =====================================
+   9. TABLES
+===================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+th,
+td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--beige);
+}
+
+th {
+    background-color: var(--coffee-dark);
+    color: var(--yellow);
+}
+
+tr:hover td {
+    background-color: var(--cream);
+}
+
+
+/* =====================================
+   10. FOOTER
+===================================== */
+
+.site-footer {
+    background-color: var(--coffee-dark);
+    text-align: center;
+    padding: 18px;
+    margin-top: 50px;
+}
+
+.site-footer p {
+    color: var(--yellow);
+    margin: 0;
+}
+
+
+/* =====================================
+   11. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .main-content {
+        width: 94%;
+        margin: 22px auto;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    .card,
+    .task-card,
+    .habit-card {
+        padding: 16px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
