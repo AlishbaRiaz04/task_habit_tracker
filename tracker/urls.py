@@ -13,4 +13,9 @@ urlpatterns = [
     path("habits/create/", views.create_habit, name="habit_create"),
     path("habits/<int:pk>/update/", views.update_habit, name="habit_update"),
     path("habits/<int:pk>/delete/", views.delete_habit, name="habit_delete"),
+    path(
+        "habits/daily/",
+        views.daily_habit_checklist,
+        name="daily_habit_checklist",
+    ),
 ]

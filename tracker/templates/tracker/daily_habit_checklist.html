@@ -1,0 +1,38 @@
+
+{% extends "tracker/base.html" %}
+
+{% block content %}
+
+<h2>Today's Habit Checklist</h2>
+
+{% for habit in habits %}
+    <div>
+        <h3>{{ habit.title }}</h3>
+
+        {% if habit.is_completed_today %}
+            <p>Completed</p>
+        {% else %}
+            <p>Not completed</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input
+                type="hidden"
+                name="habit_id"
+                value="{{ habit.id }}"
+            >
+
+            {% if habit.is_completed_today %}
+                <button type="submit">Undo Completion</button>
+            {% else %}
+                <button type="submit">Mark Complete</button>
+            {% endif %}
+        </form>
+    </div>
+
+{% empty %}
+    <p>You don't have any active habits yet.</p>
+{% endfor %}
+
+{% endblock %}

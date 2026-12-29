@@ -4,9 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.utils import timezone
+
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import Task, Profile, Habit
+from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
 
 @login_required
@@ -176,4 +177,55 @@ def delete_habit(request, pk):
         request,
         "tracker/delete_habit.html",
         {"habit": habit}
+    )
+
+@login_required
+def daily_habit_checklist(request):
+    habits = Habit.objects.filter(
+        user=request.user,
+        is_active=True
+    )
+
+    today = timezone.localdate()
+
+    if request.method == "POST":
+        habit_id = request.POST.get("habit_id")
+
+        habit = get_object_or_404(
+            Habit,
+            pk=habit_id,
+            user=request.user,
+            is_active=True
+        )
+
+        completion, created = HabitCompletion.objects.get_or_create(
+            habit=habit,
+            date=today,
+            defaults={"completed": True}
+        )
+
+        if not created:
+            completion.completed = not completion.completed
+            completion.save()
+
+        return redirect("daily_habit_checklist")
+
+    completions = {
+        item.habit_id: item.completed
+        for item in HabitCompletion.objects.filter(
+            habit__in=habits,
+            date=today
+        )
+    }
+
+    for habit in habits:
+        habit.is_completed_today = completions.get(habit.id, False)
+
+    return render(
+        request,
+        "tracker/daily_habit_checklist.html",
+        {
+            "habits": habits,
+            "completions": completions,
+        }
     )
