@@ -23,4 +23,9 @@ urlpatterns = [
         views.habit_history,
         name="habit_history",
     ),
+    path(
+        "habits/<int:habit_id>/toggle-status/",
+        views.toggle_habit_status,
+        name="toggle_habit_status",
+    ),
 ]

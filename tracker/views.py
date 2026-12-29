@@ -1,11 +1,13 @@
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.utils import timezone
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 
 from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
@@ -236,3 +238,17 @@ def habit_history(request, habit_id):
 
     completion_records=HabitCompletion.objects.filter(habit=habit).order_by("-date")
     return render(request, "tracker/habit_history.html", {"habit": habit, "completion_records": completion_records})
+
+@login_required
+@require_POST
+def toggle_habit_status(request, habit_id):
+    habit = get_object_or_404(
+        Habit,
+        pk=habit_id,
+        user=request.user,
+    )
+
+    habit.is_active = not habit.is_active
+    habit.save(update_fields=["is_active"])
+
+    return redirect("habit_list")
