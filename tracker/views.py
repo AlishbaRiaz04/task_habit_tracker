@@ -1,10 +1,11 @@
-
+import calendar
+from datetime import date
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.utils import timezone
+from collections import defaultdict
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -252,3 +253,90 @@ def toggle_habit_status(request, habit_id):
     habit.save(update_fields=["is_active"])
 
     return redirect("habit_list")
+
+@login_required
+def calendar_view(request):
+    today = timezone.localdate()
+
+    try:
+        year = int(request.GET.get("year", today.year))
+        month = int(request.GET.get("month", today.month))
+
+        if not 1 <= month <= 12 or not 1 <= year <= 9999:
+            raise ValueError
+
+    except (ValueError, TypeError):
+        year = today.year
+        month = today.month
+
+    start_date = date(year, month, 1)
+    _, end_day = calendar.monthrange(year, month)
+    end_date = date(year, month, end_day)
+
+    tasks = Task.objects.filter(
+        user=request.user,
+        due_date__range=(start_date, end_date),
+    )
+
+    completions = HabitCompletion.objects.filter(
+        habit__user=request.user,
+        date__range=(start_date, end_date),
+    ).select_related("habit")
+
+    tasks_by_date = defaultdict(list)
+
+    for task in tasks:
+        tasks_by_date[task.due_date].append(task)
+
+    completions_by_date = defaultdict(list)
+
+    for completion in completions:
+        completions_by_date[completion.date].append(completion)
+
+    month_calendar = calendar.Calendar(
+        firstweekday=calendar.MONDAY
+    ).monthdatescalendar(year, month)
+
+    calendar_weeks = []
+
+    for week in month_calendar:
+        week_days = []
+
+        for current_date in week:
+            week_days.append({
+                "date": current_date,
+                "in_month": current_date.month == month,
+                "is_today": current_date == today,
+                "tasks": tasks_by_date[current_date],
+                "completions": completions_by_date[current_date],
+            })
+
+        calendar_weeks.append(week_days)
+
+    if month == 1:
+        previous_month = 12
+        previous_year = year - 1
+    else:
+        previous_month = month - 1
+        previous_year = year
+
+    if month == 12:
+        next_month = 1
+        next_year = year + 1
+    else:
+        next_month = month + 1
+        next_year = year
+
+    return render(
+        request,
+        "tracker/calendar.html",
+        {
+            "calendar_weeks": calendar_weeks,
+            "month_name": calendar.month_name[month],
+            "year": year,
+            "previous_month": previous_month,
+            "previous_year": previous_year,
+            "next_month": next_month,
+            "next_year": next_year,
+        },
+    )

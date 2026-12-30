@@ -395,3 +395,50 @@ tr:hover td {
         overflow-x: auto;
     }
 }
+.calendar-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.calendar-table th,
+.calendar-table td {
+    border: 1px solid #d6c4a8;
+    padding: 10px;
+    vertical-align: top;
+}
+
+.calendar-table td {
+    height: 110px;
+}
+
+.calendar-table .outside-month {
+    background-color: #eee9df;
+    color: #999;
+}
+
+.calendar-table .today {
+    border: 2px solid #8b5e3c;
+}
+
+.calendar-task {
+    background-color: #f5d9a8;
+    padding: 4px;
+    margin-top: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.calendar-habit {
+    background-color: #d9e8cf;
+    padding: 4px;
+    margin-top: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}

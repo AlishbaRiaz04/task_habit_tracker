@@ -28,6 +28,7 @@
                     <a href="{% url 'task_list' %}">Tasks</a>
                     <a href="{% url 'habit_list' %}">Habits</a>
                     <a href="{% url 'daily_habit_checklist' %}">Daily Checklist</a>
+                    <a href="{% url 'calendar' %}">Calendar</a>
 
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}

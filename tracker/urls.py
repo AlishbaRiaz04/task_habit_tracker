@@ -28,4 +28,9 @@ urlpatterns = [
         views.toggle_habit_status,
         name="toggle_habit_status",
     ),
+    path(
+        "calendar/",
+        views.calendar_view,
+        name="calendar",
+    ),
 ]

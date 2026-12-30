@@ -1,0 +1,68 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}Calendar | Task & Habit Tracker{% endblock %}
+
+{% block content %}
+
+<h1>{{ month_name }} {{ year }}</h1>
+
+<div class="calendar-navigation">
+    <a href="?month={{ previous_month }}&year={{ previous_year }}">
+        &larr; Previous Month
+    </a>
+
+    <a href="?month={{ next_month }}&year={{ next_year }}">
+        Next Month &rarr;
+    </a>
+</div>
+
+<table class="calendar-table">
+    <thead>
+        <tr>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+            <th>Sunday</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for week in calendar_weeks %}
+            <tr>
+                {% for day in week %}
+                    <td class="{% if not day.in_month %}outside-month{% endif %} {% if day.is_today %}today{% endif %}">
+
+                        <strong>{{ day.date|date:"j" }}</strong>
+
+                        {% for task in day.tasks %}
+                            <div class="calendar-task">
+                                {% if task.is_completed %}
+                                    <s>{{ task.title }}</s>
+                                {% else %}
+                                    {{ task.title }}
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        {% for completion in day.completions %}
+                            <div class="calendar-habit">
+                                {{ completion.habit.title }}:
+                                {% if completion.completed %}
+                                    Completed
+                                {% else %}
+                                    Not completed
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
