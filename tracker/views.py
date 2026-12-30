@@ -1,7 +1,9 @@
 import calendar
 from datetime import date, timedelta
-from html.parser import incomplete
+from django.contrib import messages
 
+from django.core.mail import send_mail
+from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -14,6 +16,7 @@ from django.views.decorators.http import require_POST
 
 from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
+from .utils import send_weekly_report_email
 
 @login_required
 def task_list(request):
@@ -381,10 +384,7 @@ def weekly_report(request):
         is_active=True,
     ).count()
 
-    return render(
-        request,
-        "tracker/weekly_report.html",
-        {
+    context =         {
             "start_date": start_date,
             "end_date": end_date,
             "total_tasks": total_tasks,
@@ -397,4 +397,24 @@ def weekly_report(request):
             "habit_percentage": habit_percentage,
             "active_habits": active_habits,
                 }
+    if request.method == "POST":
+        if not request.user.email:
+            messages.error(
+                request,
+                "Please add an email address to your account first."
+            )
+        else:
+            send_weekly_report_email(request.user, context)
+            messages.success(
+                request,
+                "Weekly report email sent successfully!"
+            )
+
+        return redirect("weekly_report")
+
+    return render(
+        request,
+        "tracker/weekly_report.html",
+         context
+
             )
