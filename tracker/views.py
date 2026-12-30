@@ -1,5 +1,7 @@
 import calendar
-from datetime import date
+from datetime import date, timedelta
+from html.parser import incomplete
+
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -340,3 +342,59 @@ def calendar_view(request):
             "next_year": next_year,
         },
     )
+
+@login_required
+def weekly_report(request):
+    today=timezone.localdate()
+
+    start_date=today - timedelta(days=today.weekday())
+    end_date=start_date + timedelta(days=6)
+
+    tasks=Task.objects.filter(
+        user=request.user,
+        due_date__range=(start_date, end_date)
+    )
+    total_tasks=tasks.count()
+    completed_tasks=tasks.filter(is_completed=True).count()
+    pending_tasks=tasks.filter(is_completed=False).count()
+
+    if total_tasks > 0:
+        task_percentage = (completed_tasks / total_tasks) * 100
+    else:
+        task_percentage = 0
+
+    completion_records=HabitCompletion.objects.filter(
+        habit__user=request.user,
+        date__range=(start_date, end_date)
+    )
+    total_records=completion_records.count()
+    completed_records=completion_records.filter(completed=True).count()
+    incomplete_records=completion_records.filter(completed=False).count()
+
+    if total_records>0:
+        habit_percentage=(completed_records/total_records)*100
+    else:
+        habit_percentage=0
+
+    active_habits=Habit.objects.filter(
+        user=request.user,
+        is_active=True,
+    ).count()
+
+    return render(
+        request,
+        "tracker/weekly_report.html",
+        {
+            "start_date": start_date,
+            "end_date": end_date,
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "pending_tasks": pending_tasks,
+            "task_percentage": task_percentage,
+            "total_records": total_records,
+            "completed_records": completed_records,
+            "incomplete_records": incomplete_records,
+            "habit_percentage": habit_percentage,
+            "active_habits": active_habits,
+                }
+            )

@@ -1,0 +1,37 @@
+
+{% extends "tracker/base.html" %}
+
+{% block title %}Weekly Report{% endblock %}
+
+{% block content %}
+<section class="weekly-report">
+
+    <h1>Weekly Report</h1>
+
+    <p>
+        {{ start_date|date:"d M Y" }}
+        –
+        {{ end_date|date:"d M Y" }}
+    </p>
+
+    <h2>Task Summary</h2>
+
+    <div class="report-card">
+        <p>Total Tasks: {{ total_tasks }}</p>
+        <p>Completed: {{ completed_tasks }}</p>
+        <p>Pending: {{ pending_tasks }}</p>
+        <p>Completion: {{ task_percentage|floatformat:1 }}%</p>
+    </div>
+
+    <h2>Habit Summary</h2>
+
+    <div class="report-card">
+        <p>Active Habits: {{ active_habits }}</p>
+        <p>Total Check-ins: {{ total_records }}</p>
+        <p>Completed Check-ins: {{ completed_records }}</p>
+        <p>Incomplete Check-ins: {{ incomplete_records }}</p>
+        <p>Completion: {{ habit_percentage|floatformat:1 }}%</p>
+    </div>
+
+</section>
+{% endblock %}

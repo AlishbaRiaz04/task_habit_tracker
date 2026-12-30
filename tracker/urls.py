@@ -33,4 +33,9 @@ urlpatterns = [
         views.calendar_view,
         name="calendar",
     ),
+    path(
+        "weekly_report/",
+        views.weekly_report,
+        name="weekly_report",
+    ),
 ]
