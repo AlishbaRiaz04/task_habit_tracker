@@ -1,0 +1,73 @@
+
+{% extends "tracker/base.html" %}
+
+{% block title %}Habit Progress{% endblock %}
+
+{% block content %}
+< class="page-container">
+    <h1>Habit Progress</h1>
+
+    <p>Total Active Habits: {{ total_habits }}</p>
+    <p>Completed Habits: {{ completed_habits }}</p>
+    <p>Pending Habits: {{ pending_habits }}</p>
+
+    {{ chart_data|json_script:"habit-chart-data" }}
+
+    <div class="chart-container">
+        {% if total_habits > 0 %}
+            <canvas id="habitChart"></canvas>
+        {% else %}
+            <p class="empty-message">
+                No active habits available to display.
+            </p>
+        {% endif %}
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if total_habits > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const chartData = JSON.parse(
+        document.getElementById("habit-chart-data").textContent
+    );
+
+    const ctx = document.getElementById("habitChart");
+
+    new Chart(ctx, {
+        type: "doughnut",
+
+        data: {
+            labels: ["Completed", "Pending"],
+
+            datasets: [{
+                label: "Habits",
+                data: [
+                    chartData.completed,
+                    chartData.pending
+                ],
+                backgroundColor: ["#527A52", "#D6B878"],
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                title: {
+                    display: true,
+                    text: "Today's Habit Completion"
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

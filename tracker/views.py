@@ -437,3 +437,36 @@ def task_chart(request):
     }
 
     return render(request, "tracker/task_chart.html", context)
+
+
+@login_required
+def habit_chart(request):
+    today = timezone.localdate()
+
+    total_habits = Habit.objects.filter(
+        user=request.user,
+        is_active=True,
+        start_date__lte=today,
+    ).count()
+
+    completed_habits = HabitCompletion.objects.filter(
+        habit__user=request.user,
+        habit__is_active=True,
+        habit__start_date__lte=today,
+        date=today,
+        completed=True,
+    ).count()
+
+    pending_habits = total_habits - completed_habits
+
+    context = {
+        "total_habits": total_habits,
+        "completed_habits": completed_habits,
+        "pending_habits": pending_habits,
+        "chart_data": {
+            "completed": completed_habits,
+            "pending": pending_habits,
+        },
+    }
+
+    return render(request, "tracker/habit_chart.html", context)
