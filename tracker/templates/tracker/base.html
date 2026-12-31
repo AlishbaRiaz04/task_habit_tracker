@@ -29,6 +29,9 @@
                     <a href="{% url 'habit_list' %}">Habits</a>
                     <a href="{% url 'daily_habit_checklist' %}">Daily Checklist</a>
                     <a href="{% url 'calendar' %}">Calendar</a>
+                    <a href="{% url 'task_chart' %}">Task Progress</a>
+                    <a href="{% url 'habit_chart' %}">Habit Progress</a>
+                    <a href="{% url 'weekly_productivity_chart' %}">Weekly Productivity</a>
                     <form method="post" action="{% url 'toggle_dark_mode' %}" class="theme-toggle-form">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">

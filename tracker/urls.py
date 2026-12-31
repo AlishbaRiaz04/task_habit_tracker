@@ -45,4 +45,9 @@ urlpatterns = [
     ),
     path("task-chart/", views.task_chart, name="task_chart"),
     path("habit-chart/", views.habit_chart, name="habit_chart"),
+    path(
+        "weekly-productivity-chart/",
+        views.weekly_productivity_chart,
+        name="weekly_productivity_chart",
+    ),
 ]

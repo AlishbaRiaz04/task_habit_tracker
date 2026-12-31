@@ -1,6 +1,7 @@
 import calendar
 from datetime import date, timedelta
 from django.contrib import messages
+from django.db.models import Count
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -15,7 +16,6 @@ from django.views.decorators.http import require_POST
 
 from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
-from .utils import send_weekly_report_email
 from .tasks import send_weekly_report_email_task
 from .services import get_weekly_report_context
 
@@ -470,3 +470,75 @@ def habit_chart(request):
     }
 
     return render(request, "tracker/habit_chart.html", context)
+
+
+from datetime import timedelta
+from django.db.models import Count
+from django.utils import timezone
+
+from .models import Task, HabitCompletion
+
+
+@login_required
+def weekly_productivity_chart(request):
+    today = timezone.localdate()
+
+    start_date = today - timedelta(days=today.weekday())
+    end_date = start_date + timedelta(days=6)
+
+    task_counts = (
+        Task.objects.filter(
+            user=request.user,
+            is_completed=True,
+            completed_at__range=(start_date, end_date),
+        )
+        .values("completed_at")
+        .annotate(total=Count("id"))
+    )
+
+    habit_counts = (
+        HabitCompletion.objects.filter(
+            habit__user=request.user,
+            completed=True,
+            date__range=(start_date, end_date),
+        )
+        .values("date")
+        .annotate(total=Count("id"))
+    )
+
+    task_data = {
+        item["completed_at"]: item["total"]
+        for item in task_counts
+    }
+
+    habit_data = {
+        item["date"]: item["total"]
+        for item in habit_counts
+    }
+
+    weekly_labels = []
+    weekly_tasks = []
+    weekly_habits = []
+
+    for day_offset in range(7):
+        current_date = start_date + timedelta(days=day_offset)
+
+        weekly_labels.append(current_date.strftime("%A"))
+        weekly_tasks.append(task_data.get(current_date, 0))
+        weekly_habits.append(habit_data.get(current_date, 0))
+
+    context = {
+        "start_date": start_date,
+        "end_date": end_date,
+        "chart_data": {
+            "labels": weekly_labels,
+            "tasks": weekly_tasks,
+            "habits": weekly_habits,
+        },
+    }
+
+    return render(
+        request,
+        "tracker/weekly_productivity_chart.html",
+        context,
+    )
