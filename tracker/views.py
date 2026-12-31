@@ -10,6 +10,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.utils import timezone
 from collections import defaultdict
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -36,7 +37,6 @@ def register(request):
         if form.is_valid():
             with transaction.atomic():
                 user = form.save()
-                Profile.objects.create(user=user)
 
             login(request, user)
             return redirect("task_list")
@@ -111,8 +111,6 @@ def toggle_task(request, pk):
 
     return redirect("task_list")
 
-
-
 @login_required
 def habit_list(request):
     habits = Habit.objects.filter(
@@ -124,7 +122,6 @@ def habit_list(request):
         "tracker/habit_list.html",
         {"habits": habits}
     )
-
 
 @login_required
 def create_habit(request):
@@ -391,3 +388,25 @@ def weekly_report(request):
         "tracker/weekly_report.html",
         context
     )
+
+@login_required
+@require_POST
+def toggle_dark_mode(request):
+    profile, created = Profile.objects.get_or_create(
+        user=request.user
+    )
+
+    profile.dark_mode = not profile.dark_mode
+
+    profile.save(update_fields=["dark_mode"])
+
+    next_url = request.POST.get("next")
+
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+
+    return redirect("task_list")

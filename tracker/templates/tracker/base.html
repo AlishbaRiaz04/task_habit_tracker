@@ -13,7 +13,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body data-theme="{% if user.is_authenticated and user.profile.dark_mode %}dark{% else %}light{% endif %}">
 
     <header class="site-header">
         <nav class="navbar">
@@ -29,6 +29,18 @@
                     <a href="{% url 'habit_list' %}">Habits</a>
                     <a href="{% url 'daily_habit_checklist' %}">Daily Checklist</a>
                     <a href="{% url 'calendar' %}">Calendar</a>
+                    <form method="post" action="{% url 'toggle_dark_mode' %}" class="theme-toggle-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                        <button type="submit" class="theme-toggle-button">
+                            {% if user.profile.dark_mode %}
+                                Light Mode
+                            {% else %}
+                                Dark Mode
+                            {% endif %}
+                        </button>
+                    </form>
 
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}

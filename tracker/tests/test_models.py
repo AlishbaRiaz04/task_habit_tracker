@@ -150,13 +150,11 @@ class HabitCompletionModelTest(TestCase):
 
 class ProfileModelTest(TestCase):
     def setUp(self):
-        self.user=User.objects.create_user(
+        self.user = User.objects.create_user(
             username="bob",
             password="testpass123",
         )
-        self.profile=Profile.objects.create(
-            user=self.user,
-        )
+        self.profile = self.user.profile
 
     def test_profile_creation(self):
         self.assertIsNotNone(self.profile.pk)

@@ -38,4 +38,9 @@ urlpatterns = [
         views.weekly_report,
         name="weekly_report",
     ),
+    path(
+        "toggle-dark-mode/",
+        views.toggle_dark_mode,
+        name="toggle_dark_mode",
+    ),
 ]

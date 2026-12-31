@@ -8,6 +8,11 @@
 }
 
 :root {
+    /* Main colors */
+    --nav-button-bg: #79563F;
+    --nav-button-text: #FFFFFF;
+    --nav-button-hover: #4B3428;
+    --nav-text: #FFFFFF;
     --coffee-dark: #4B3428;
     --coffee: #79563F;
     --coffee-light: #A17B5B;
@@ -25,8 +30,78 @@
     --success: #527A52;
     --danger: #A64B42;
 
+    /* Semantic colors */
+    --header-bg: var(--coffee-dark);
+    --heading-color: var(--coffee-dark);
+    --button-hover-bg: var(--coffee-dark);
+
+    /* Calendar colors */
+    --calendar-border: #D6C4A8;
+    --calendar-outside-bg: #EEE9DF;
+    --calendar-outside-text: #999999;
+    --calendar-today-border: #8B5E3C;
+    --calendar-task-bg: #F5D9A8;
+    --calendar-habit-bg: #D9E8CF;
+    --calendar-item-text: #35271F;
+
+    /* Message colors */
+    --success-bg: #E3EFDF;
+    --success-text: #355B35;
+    --error-bg: #F5DEDA;
+    --error-text: #853B34;
+    --warning-bg: #FFF0C9;
+    --warning-text: #76551D;
+
     --shadow: 0 4px 15px rgba(75, 52, 40, 0.09);
     --radius: 12px;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+
+    --nav-button-bg: #F5D98F;
+    --nav-button-text: #2B2926;
+    --nav-button-hover: #D6B878;
+    --nav-text: #F2EDE6;
+    --coffee-dark: #D8C1A7;
+    --coffee: #C39B77;
+    --coffee-light: #A17B5B;
+
+    --yellow: #F5D98F;
+    --yellow-dark: #C4A65D;
+
+    --cream: #1E1C1A;
+    --beige: #45403A;
+
+    --text-dark: #F2EDE6;
+    --text-muted: #B9AEA2;
+
+    --white: #2B2926;
+    --success: #8FBF8F;
+    --danger: #E18D82;
+
+    --header-bg: #171513;
+    --heading-color: #F2EDE6;
+    --button-hover-bg: #A17B5B;
+
+    /* Calendar colors */
+    --calendar-border: #51483E;
+    --calendar-outside-bg: #292623;
+    --calendar-outside-text: #8F877E;
+    --calendar-today-border: #D8A978;
+    --calendar-task-bg: #66502F;
+    --calendar-habit-bg: #354B34;
+    --calendar-item-text: #F2EDE6;
+
+    /* Message colors */
+    --success-bg: #293B2B;
+    --success-text: #B5D9B2;
+    --error-bg: #492C29;
+    --error-text: #F0B7AE;
+    --warning-bg: #493C25;
+    --warning-text: #F0D69A;
+
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 body {
@@ -52,7 +127,7 @@ a:hover {
 ===================================== */
 
 .site-header {
-    background-color: var(--coffee-dark);
+    background-color: var(--header-bg);
     box-shadow: var(--shadow);
 }
 
@@ -84,7 +159,7 @@ a:hover {
 }
 
 .nav-links a {
-    color: var(--white);
+    color: var(--nav-text);
     font-weight: 500;
     transition: color 0.2s ease;
 }
@@ -108,6 +183,17 @@ a:hover {
     background-color: var(--yellow-dark);
 }
 
+/* Dark mode toggle button */
+.theme-toggle-button {
+    background-color: var(--yellow);
+    color: var(--coffee-dark);
+}
+
+.theme-toggle-button:hover {
+    background-color: var(--yellow-dark);
+    transform: translateY(-1px);
+}
+
 
 /* =====================================
    3. MAIN CONTENT
@@ -120,8 +206,10 @@ a:hover {
     margin: 35px auto;
 }
 
-h1, h2, h3 {
-    color: var(--coffee-dark);
+h1,
+h2,
+h3 {
+    color: var(--heading-color);
     line-height: 1.3;
 }
 
@@ -167,18 +255,25 @@ button,
 
 button:hover,
 .button:hover {
-    background-color: var(--coffee-dark);
+    background-color: var(--button-hover-bg);
     transform: translateY(-1px);
 }
 
-.logout-button {
-    background-color: var(--yellow);
-    color: var(--coffee-dark);
+.logout-button,
+.theme-toggle-button {
+    background-color: var(--nav-button-bg);
+    color: var(--nav-button-text);
+    border: 1px solid var(--nav-button-bg);
+    padding: 8px 14px;
+    border-radius: 7px;
 }
 
-.logout-button:hover {
-    background-color: var(--yellow-dark);
+.logout-button:hover,
+.theme-toggle-button:hover {
+    background-color: var(--nav-button-hover);
+    color: var(--nav-button-text);
 }
+
 
 button:focus-visible,
 a:focus-visible,
@@ -201,7 +296,7 @@ form {
 label {
     display: block;
     margin-bottom: 6px;
-    color: var(--coffee-dark);
+    color: var(--heading-color);
     font-weight: 600;
 }
 
@@ -293,18 +388,18 @@ select:focus {
 }
 
 .message.success {
-    background-color: #E3EFDF;
-    color: #355B35;
+    background-color: var(--success-bg);
+    color: var(--success-text);
 }
 
 .message.error {
-    background-color: #F5DEDA;
-    color: #853B34;
+    background-color: var(--error-bg);
+    color: var(--error-text);
 }
 
 .message.warning {
-    background-color: #FFF0C9;
-    color: #76551D;
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
 }
 
 
@@ -329,7 +424,7 @@ td {
 }
 
 th {
-    background-color: var(--coffee-dark);
+    background-color: var(--header-bg);
     color: var(--yellow);
 }
 
@@ -343,7 +438,7 @@ tr:hover td {
 ===================================== */
 
 .site-footer {
-    background-color: var(--coffee-dark);
+    background-color: var(--header-bg);
     text-align: center;
     padding: 18px;
     margin-top: 50px;
@@ -356,7 +451,62 @@ tr:hover td {
 
 
 /* =====================================
-   11. RESPONSIVE DESIGN
+   11. CALENDAR
+===================================== */
+
+.calendar-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.calendar-table th,
+.calendar-table td {
+    border: 1px solid var(--calendar-border);
+    padding: 10px;
+    vertical-align: top;
+}
+
+.calendar-table td {
+    height: 110px;
+}
+
+.calendar-table .outside-month {
+    background-color: var(--calendar-outside-bg);
+    color: var(--calendar-outside-text);
+}
+
+.calendar-table .today {
+    border: 2px solid var(--calendar-today-border);
+}
+
+.calendar-task {
+    background-color: var(--calendar-task-bg);
+    color: var(--calendar-item-text);
+    padding: 4px;
+    margin-top: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.calendar-habit {
+    background-color: var(--calendar-habit-bg);
+    color: var(--calendar-item-text);
+    padding: 4px;
+    margin-top: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   12. RESPONSIVE DESIGN
 ===================================== */
 
 @media (max-width: 700px) {
@@ -394,51 +544,4 @@ tr:hover td {
         display: block;
         overflow-x: auto;
     }
-}
-.calendar-navigation {
-    display: flex;
-    justify-content: space-between;
-    margin: 20px 0;
-}
-
-.calendar-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-.calendar-table th,
-.calendar-table td {
-    border: 1px solid #d6c4a8;
-    padding: 10px;
-    vertical-align: top;
-}
-
-.calendar-table td {
-    height: 110px;
-}
-
-.calendar-table .outside-month {
-    background-color: #eee9df;
-    color: #999;
-}
-
-.calendar-table .today {
-    border: 2px solid #8b5e3c;
-}
-
-.calendar-task {
-    background-color: #f5d9a8;
-    padding: 4px;
-    margin-top: 5px;
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-.calendar-habit {
-    background-color: #d9e8cf;
-    padding: 4px;
-    margin-top: 5px;
-    border-radius: 4px;
-    font-size: 12px;
 }
