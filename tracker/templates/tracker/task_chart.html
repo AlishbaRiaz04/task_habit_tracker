@@ -1,0 +1,64 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}Task Progress{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <h1>Task Progress</h1>
+
+    <p>Total Tasks: {{ total_tasks }}</p>
+    <p>Completed Tasks: {{ completed_tasks }}</p>
+    <p>Pending Tasks: {{ pending_tasks }}</p>
+
+    {{ chart_data|json_script:"task-chart-data" }}
+
+    <div class="chart-container">
+        <canvas id="taskChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const chartData = JSON.parse(
+        document.getElementById("task-chart-data").textContent
+    );
+
+    const ctx = document.getElementById("taskChart");
+
+    new Chart(ctx, {
+        type: "doughnut",
+
+        data: {
+            labels: ["Completed", "Pending"],
+
+            datasets: [{
+                label: "Tasks",
+                data: [
+                    chartData.completed,
+                    chartData.pending
+                ],
+                backgroundColor: ["#527A52", "#D6B878"],
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                title: {
+                    display: true,
+                    text: "Task Completion"
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

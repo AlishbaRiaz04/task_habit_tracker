@@ -2,8 +2,6 @@ import calendar
 from datetime import date, timedelta
 from django.contrib import messages
 
-from django.core.mail import send_mail
-from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -410,3 +408,32 @@ def toggle_dark_mode(request):
         return redirect(next_url)
 
     return redirect("task_list")
+
+@login_required
+def task_chart(request):
+    total_tasks = Task.objects.filter(
+        user=request.user
+    ).count()
+
+    completed_tasks = Task.objects.filter(
+        user=request.user,
+        is_completed=True
+    ).count()
+
+    pending_tasks = Task.objects.filter(
+        user=request.user,
+        is_completed=False
+    ).count()
+
+    context = {
+        "total_tasks": total_tasks,
+        "completed_tasks": completed_tasks,
+        "pending_tasks": pending_tasks,
+
+        "chart_data": {
+            "completed": completed_tasks,
+            "pending": pending_tasks,
+        },
+    }
+
+    return render(request, "tracker/task_chart.html", context)

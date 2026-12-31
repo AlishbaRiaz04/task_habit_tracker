@@ -43,4 +43,5 @@ urlpatterns = [
         views.toggle_dark_mode,
         name="toggle_dark_mode",
     ),
+    path("task-chart/", views.task_chart, name="task_chart"),
 ]
