@@ -2,7 +2,7 @@ import calendar
 from datetime import date, timedelta
 from django.contrib import messages
 from django.db.models import Count
-from django.db.models.functions import TruncDay
+from django.db.models.functions import TruncDay, ExtractWeekDay
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -524,6 +524,16 @@ def weekly_productivity_chart(request):
         weekly_tasks.append(task_data.get(current_date, 0))
         weekly_habits.append(habit_data.get(current_date, 0))
 
+    best = (
+        HabitCompletion.objects.filter(habit__user=request.user, completed=True)
+        .annotate(weekday=ExtractWeekDay("date"))
+        .values("weekday")
+        .annotate(total=Count("id"))
+        .order_by("-total", "weekday")
+        .first()
+    )
+    day_names=["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    best_day=day_names[best["weekday"]-1] if best else None
     context = {
         "start_date": start_date,
         "end_date": end_date,
@@ -531,6 +541,7 @@ def weekly_productivity_chart(request):
             "labels": weekly_labels,
             "tasks": weekly_tasks,
             "habits": weekly_habits,
+            "best_day": best_day,
         },
     }
 

@@ -11,6 +11,9 @@
         Reporting period:
         {{ start_date }} – {{ end_date }}
     </p>
+    {% if best_day %}
+        <p>Your best day for habits: {{ best_day }}</p>
+    {% endif %}
 
     {{ chart_data|json_script:"weekly-chart-data" }}
 
