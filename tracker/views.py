@@ -19,6 +19,7 @@ from .forms import TaskForm, HabitForm
 from .tasks import send_weekly_report_email_task
 from .services import get_weekly_report_context
 
+
 @login_required
 def task_list(request):
     tasks = Task.objects.filter(user=request.user)
@@ -101,7 +102,7 @@ def toggle_task(request, pk):
         task.is_completed = not task.is_completed
 
         if task.is_completed:
-            task.completed_at = timezone.now().date()
+            task.completed_at = timezone.localdate()
         else:
             task.completed_at = None
 
@@ -186,13 +187,13 @@ def delete_habit(request, pk):
 
 @login_required
 def daily_habit_checklist(request):
-    habits = Habit.objects.filter(
-        user=request.user,
-        is_active=True
-    )
-
     today = timezone.localdate()
 
+    habits=Habit.objects.filter(
+        user=request.user,
+        is_active=True,
+        start_date__lte=today,
+    )
     if request.method == "POST":
         habit_id = request.POST.get("habit_id")
 
@@ -200,7 +201,8 @@ def daily_habit_checklist(request):
             Habit,
             pk=habit_id,
             user=request.user,
-            is_active=True
+            is_active=True,
+            start_date__lte=today,
         )
 
         completion, created = HabitCompletion.objects.get_or_create(
@@ -470,13 +472,6 @@ def habit_chart(request):
     }
 
     return render(request, "tracker/habit_chart.html", context)
-
-
-from datetime import timedelta
-from django.db.models import Count
-from django.utils import timezone
-
-from .models import Task, HabitCompletion
 
 
 @login_required

@@ -45,12 +45,12 @@ class TaskToggleTests(TestCase):
         self.assertTrue(self.task.is_completed)
         self.assertEqual(
             self.task.completed_at,
-            timezone.now().date()
+            timezone.localdate()
         )
 
     def test_user_can_undo_task_completion(self):
         self.task.is_completed = True
-        self.task.completed_at = timezone.now().date()
+        self.task.completed_at = timezone.localdate()
         self.task.save()
 
         self.client.login(
