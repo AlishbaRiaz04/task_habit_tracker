@@ -18,6 +18,7 @@ from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
 from .utils import send_weekly_report_email
 from .tasks import send_weekly_report_email_task
+from .services import get_weekly_report_context
 
 @login_required
 def task_list(request):
@@ -349,55 +350,17 @@ def calendar_view(request):
 
 @login_required
 def weekly_report(request):
-    today=timezone.localdate()
+    today = timezone.localdate()
 
-    start_date=today - timedelta(days=today.weekday())
-    end_date=start_date + timedelta(days=6)
+    start_date = today - timedelta(days=today.weekday())
+    end_date = start_date + timedelta(days=6)
 
-    tasks=Task.objects.filter(
-        user=request.user,
-        due_date__range=(start_date, end_date)
+    context = get_weekly_report_context(
+        request.user,
+        start_date,
+        end_date
     )
-    total_tasks=tasks.count()
-    completed_tasks=tasks.filter(is_completed=True).count()
-    pending_tasks=tasks.filter(is_completed=False).count()
 
-    if total_tasks > 0:
-        task_percentage = (completed_tasks / total_tasks) * 100
-    else:
-        task_percentage = 0
-
-    completion_records=HabitCompletion.objects.filter(
-        habit__user=request.user,
-        date__range=(start_date, end_date)
-    )
-    total_records=completion_records.count()
-    completed_records=completion_records.filter(completed=True).count()
-    incomplete_records=completion_records.filter(completed=False).count()
-
-    if total_records>0:
-        habit_percentage=(completed_records/total_records)*100
-    else:
-        habit_percentage=0
-
-    active_habits=Habit.objects.filter(
-        user=request.user,
-        is_active=True,
-    ).count()
-
-    context =         {
-            "start_date": start_date,
-            "end_date": end_date,
-            "total_tasks": total_tasks,
-            "completed_tasks": completed_tasks,
-            "pending_tasks": pending_tasks,
-            "task_percentage": task_percentage,
-            "total_records": total_records,
-            "completed_records": completed_records,
-            "incomplete_records": incomplete_records,
-            "habit_percentage": habit_percentage,
-            "active_habits": active_habits,
-                }
     if request.method == "POST":
         if not request.user.email:
             messages.error(
@@ -426,6 +389,5 @@ def weekly_report(request):
     return render(
         request,
         "tracker/weekly_report.html",
-         context
-
-            )
+        context
+    )
