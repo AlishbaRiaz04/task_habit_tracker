@@ -2,6 +2,7 @@ import calendar
 from datetime import date, timedelta
 from django.contrib import messages
 from django.db.models import Count
+from django.db.models.functions import TruncDay
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -487,7 +488,8 @@ def weekly_productivity_chart(request):
             is_completed=True,
             completed_at__range=(start_date, end_date),
         )
-        .values("completed_at")
+        .annotate(day=TruncDay("completed_at"))
+        .values("day")
         .annotate(total=Count("id"))
     )
 
@@ -502,7 +504,7 @@ def weekly_productivity_chart(request):
     )
 
     task_data = {
-        item["completed_at"]: item["total"]
+        item["day"]: item["total"]
         for item in task_counts
     }
 
