@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 from .models import Task, Profile, Habit, HabitCompletion
 from .forms import TaskForm, HabitForm
 from .utils import send_weekly_report_email
+from .tasks import send_weekly_report_email_task
 
 @login_required
 def task_list(request):
@@ -404,10 +405,20 @@ def weekly_report(request):
                 "Please add an email address to your account first."
             )
         else:
-            send_weekly_report_email(request.user, context)
+            email_context = {
+                **context,
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+            }
+
+            send_weekly_report_email_task.delay(
+                request.user.id,
+                email_context
+            )
+
             messages.success(
                 request,
-                "Weekly report email sent successfully!"
+                "Your weekly report email has been queued successfully!"
             )
 
         return redirect("weekly_report")

@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from unittest.mock import patch
 
 from tracker.models import Task, Habit, HabitCompletion
 
@@ -130,3 +131,25 @@ class WeeklyReportTest(TestCase):
         self.assertEqual(response.context["total_tasks"], 0)
         self.assertEqual(response.context["total_records"], 0)
         self.assertEqual(response.context["active_habits"], 0)
+
+@patch("tracker.views.send_weekly_report_email_task.delay")
+def test_post_queues_weekly_report_email(self, mock_delay):
+    self.user.email = "bob@example.com"
+    self.user.save()
+
+    response = self.client.post(reverse("weekly_report"))
+
+    self.assertEqual(response.status_code, 302)
+    mock_delay.assert_called_once()
+
+    args, kwargs = mock_delay.call_args
+
+    self.assertEqual(args[0], self.user.id)
+    self.assertEqual(
+        args[1]["start_date"],
+        self.start_date.isoformat()
+    )
+    self.assertEqual(
+        args[1]["end_date"],
+        self.end_date.isoformat()
+    )
