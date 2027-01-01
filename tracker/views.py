@@ -5,26 +5,35 @@ from datetime import date, timedelta
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Case, IntegerField, Value, When
 from django.db.models.functions import ExtractWeekDay, TruncDay
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import HabitForm, TaskForm, RegisterForm
+from .forms import HabitForm, RegisterForm, TaskForm
 from .models import Habit, HabitCompletion, Profile, Task
 from .services import get_weekly_report_context
 from .tasks import send_weekly_report_email_task
 
-
 @login_required
 def task_list(request):
-    tasks = Task.objects.filter(user=request.user)
-    return render(request, "tracker/task_list.html", {"tasks": tasks})
+    priority_order = Case(
+        When(priority=Task.Priority.HIGH, then=Value(1)),
+        When(priority=Task.Priority.MEDIUM, then=Value(2)),
+        default=Value(3),
+        output_field=IntegerField(),
+    )
 
+    tasks = (
+        Task.objects.filter(user=request.user)
+        .annotate(priority_order=priority_order)
+        .order_by("is_completed", "due_date", "priority_order")
+    )
+
+    return render(request, "tracker/task_list.html", {"tasks": tasks})
 
 def register(request):
     if request.user.is_authenticated:
