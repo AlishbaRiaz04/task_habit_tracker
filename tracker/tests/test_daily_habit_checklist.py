@@ -1,5 +1,7 @@
 
-from datetime import date
+
+from datetime import date, timedelta
+from django.utils import timezone
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -151,3 +153,14 @@ class DailyHabitChecklistTests(TestCase):
                 habit=self.habit
             ).exists()
         )
+
+    def test_future_habit_is_not_in_checklist(self):
+        Habit.objects.create(
+            user=self.user,
+            title="Future habit",
+            start_date=timezone.localdate() + timedelta(days=1),
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertNotContains(response, "Future habit")

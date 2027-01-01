@@ -104,3 +104,12 @@ class TaskToggleTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(self.task.is_completed)
         self.assertIsNone(self.task.completed_at)
+
+
+    def test_htmx_toggle_returns_only_the_task(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(self.toggle_url, HTTP_HX_REQUEST="true")
+
+        self.assertContains(response, "Undo")
+        self.assertNotContains(response, "<html")

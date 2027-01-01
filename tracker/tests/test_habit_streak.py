@@ -57,3 +57,4 @@ class HabitStreakTests(TestCase):
         self.add_completion(self.today - timedelta(days=1))
 
         self.assertEqual(self.habit.current_streak, 2)
+

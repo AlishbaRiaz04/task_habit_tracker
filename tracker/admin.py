@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Habit, HabitCompletion, Profile, Task
+
+admin.site.register([Task, Habit, HabitCompletion, Profile])

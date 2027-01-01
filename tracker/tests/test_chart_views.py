@@ -326,3 +326,15 @@ class WeeklyProductivityChartTest(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 302)
+
+    def test_best_day_is_shown(self):
+        self.client.force_login(self.user)
+        today = timezone.localdate()
+        habit = Habit.objects.create(
+            user=self.user, title="Read", start_date=today
+        )
+        HabitCompletion.objects.create(habit=habit, date=today, completed=True)
+
+        response = self.client.get(reverse("weekly_productivity_chart"))
+
+        self.assertEqual(response.context["best_day"], today.strftime("%A"))

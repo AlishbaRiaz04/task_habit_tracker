@@ -543,8 +543,9 @@ def weekly_productivity_chart(request):
             "labels": weekly_labels,
             "tasks": weekly_tasks,
             "habits": weekly_habits,
-            "best_day": best_day,
+
         },
+        "best_day": best_day,
     }
 
     return render(
