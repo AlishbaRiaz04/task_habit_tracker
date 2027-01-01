@@ -164,3 +164,11 @@ class DailyHabitChecklistTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertNotContains(response, "Future habit")
+
+    def test_htmx_toggle_returns_only_the_habit(self):
+        response = self.client.post(
+            self.url, {"habit_id": self.habit.pk}, HTTP_HX_REQUEST="true"
+        )
+
+        self.assertContains(response, "Undo Completion")
+        self.assertNotContains(response, "<html")

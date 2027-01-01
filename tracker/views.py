@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Count, Case, IntegerField, Value, When
+from django.db.models import Case, Count, IntegerField, Value, When
 from django.db.models.functions import ExtractWeekDay, TruncDay
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -17,6 +17,7 @@ from .forms import HabitForm, RegisterForm, TaskForm
 from .models import Habit, HabitCompletion, Profile, Task
 from .services import get_weekly_report_context
 from .tasks import send_weekly_report_email_task
+
 
 @login_required
 def task_list(request):
@@ -225,6 +226,14 @@ def daily_habit_checklist(request):
         if not created:
             completion.completed = not completion.completed
             completion.save()
+
+        if request.headers.get("HX-Request"):
+            habit.is_completed_today = completion.completed
+            return render(
+                request,
+                "tracker/partials/habit_item.html",
+                {"habit": habit},
+            )
 
         return redirect("daily_habit_checklist")
 

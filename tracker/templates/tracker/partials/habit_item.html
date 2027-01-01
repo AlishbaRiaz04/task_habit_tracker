@@ -1,0 +1,23 @@
+<div id="habit-{{ habit.id }}">
+    <h3>{{ habit.title }}</h3>
+
+    {% if habit.is_completed_today %}
+        <p>Completed</p>
+    {% else %}
+        <p>Not completed</p>
+    {% endif %}
+
+    <form method="POST" action="{% url 'daily_habit_checklist' %}"
+          hx-post="{% url 'daily_habit_checklist' %}"
+          hx-target="#habit-{{ habit.id }}"
+          hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="habit_id" value="{{ habit.id }}">
+
+        {% if habit.is_completed_today %}
+            <button type="submit">Undo Completion</button>
+        {% else %}
+            <button type="submit">Mark Complete</button>
+        {% endif %}
+    </form>
+</div>
