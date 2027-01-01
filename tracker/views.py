@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import HabitForm, TaskForm
+from .forms import HabitForm, TaskForm, RegisterForm
 from .models import Habit, HabitCompletion, Profile, Task
 from .services import get_weekly_report_context
 from .tasks import send_weekly_report_email_task
@@ -31,7 +31,7 @@ def register(request):
         return redirect("task_list")
 
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = RegisterForm(request.POST)
 
         if form.is_valid():
             with transaction.atomic():
@@ -41,7 +41,7 @@ def register(request):
             return redirect("task_list")
 
     else:
-        form = UserCreationForm()
+        form = RegisterForm()
 
     return render(request, "registration/register.html", {"form": form})
 

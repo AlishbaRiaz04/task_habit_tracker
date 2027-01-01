@@ -32,23 +32,29 @@ class AuthenticationTests(TestCase):
     def test_user_can_register_successfully(self):
         response = self.client.post(self.register_url, {
             "username": "newuser",
+            "email": "test@gmail.com",
             "password1": "StrongPassword123!",
             "password2": "StrongPassword123!",
         })
 
         self.assertTrue(
-            User.objects.filter(username="newuser").exists()
+            User.objects.filter(
+                username="newuser", email="test@gmail.com"
+            ).exists()
         )
         self.assertRedirects(response, self.task_list_url)
 
     def test_profile_is_created_during_registration(self):
         self.client.post(self.register_url, {
             "username": "newuser",
+            "email": "test@gmail.com",
             "password1": "StrongPassword123!",
             "password2": "StrongPassword123!",
         })
 
-        new_user = User.objects.get(username="newuser")
+        new_user = User.objects.get(
+            username="newuser", email="test@gmail.com"
+        )
 
         self.assertTrue(
             Profile.objects.filter(user=new_user).exists()
@@ -57,6 +63,7 @@ class AuthenticationTests(TestCase):
     def test_newly_registered_user_is_logged_in(self):
         self.client.post(self.register_url, {
             "username": "newuser",
+            "email": "test@gmail.com",
             "password1": "StrongPassword123!",
             "password2": "StrongPassword123!",
         })
@@ -68,6 +75,7 @@ class AuthenticationTests(TestCase):
     def test_invalid_registration_does_not_create_user(self):
         response = self.client.post(self.register_url, {
             "username": "newuser",
+            "email": "test@gmail.com",
             "password1": "password123",
             "password2": "differentpassword123",
         })
@@ -75,6 +83,18 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(
             User.objects.filter(username="newuser").exists()
+        )
+
+    def test_registration_requires_email(self):
+        response = self.client.post(self.register_url, {
+            "username": "noemail",
+            "password1": "StrongPassword123!",
+            "password2": "StrongPassword123!",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            User.objects.filter(username="noemail").exists()
         )
 
     # Login tests

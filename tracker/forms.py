@@ -1,7 +1,8 @@
 from django import forms
 
 from .models import Habit, Task
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 class TaskForm(forms.ModelForm):
     class Meta:
@@ -21,3 +22,10 @@ class HabitForm(forms.ModelForm):
                 attrs={"type": "date"}
             ),
         }
+
+class RegisterForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username", "email")
