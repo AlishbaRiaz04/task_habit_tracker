@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from tracker.models import Habit, HabitCompletion, Task
+from tracker.services import get_weekly_report_context
 
 User = get_user_model()
 
@@ -86,10 +87,15 @@ class WeeklyReportTest(TestCase):
         response = self.client.get(reverse("weekly_report"))
 
         self.assertEqual(response.context["active_habits"], 1)
-        self.assertEqual(response.context["total_records"], 2)
+        days_so_far = timezone.localdate().weekday() + 1
+        self.assertEqual(response.context["total_records"], days_so_far)
         self.assertEqual(response.context["completed_records"], 1)
-        self.assertEqual(response.context["incomplete_records"], 1)
-        self.assertEqual(response.context["habit_percentage"], 50)
+        self.assertEqual(
+            response.context["incomplete_records"], days_so_far - 1
+        )
+        self.assertAlmostEqual(
+            response.context["habit_percentage"], 100 / days_so_far
+        )
 
     def test_zero_records_do_not_cause_division_error(self):
         response = self.client.get(reverse("weekly_report"))
@@ -132,24 +138,36 @@ class WeeklyReportTest(TestCase):
         self.assertEqual(response.context["total_records"], 0)
         self.assertEqual(response.context["active_habits"], 0)
 
-@patch("tracker.views.send_weekly_report_email_task.delay")
-def test_post_queues_weekly_report_email(self, mock_delay):
-    self.user.email = "bob@example.com"
-    self.user.save()
+    @patch("tracker.views.send_weekly_report_email_task.delay")
+    def test_post_queues_weekly_report_email(self, mock_delay):
+        self.user.email = "bob@example.com"
+        self.user.save()
 
-    response = self.client.post(reverse("weekly_report"))
+        response = self.client.post(reverse("weekly_report"))
 
-    self.assertEqual(response.status_code, 302)
-    mock_delay.assert_called_once()
+        self.assertEqual(response.status_code, 302)
+        mock_delay.assert_called_once()
 
-    args, kwargs = mock_delay.call_args
+        args, kwargs = mock_delay.call_args
 
-    self.assertEqual(args[0], self.user.id)
-    self.assertEqual(
-        args[1]["start_date"],
-        self.start_date.isoformat()
-    )
-    self.assertEqual(
-        args[1]["end_date"],
-        self.end_date.isoformat()
-    )
+        self.assertEqual(args[0], self.user.id)
+        self.assertEqual(
+            args[1]["start_date"],
+            self.start_date.isoformat()
+        )
+        self.assertEqual(
+            args[1]["end_date"],
+            self.end_date.isoformat()
+        )
+
+    def test_habit_percentage_uses_expected_days(self):
+        today = timezone.localdate()
+        week_ago = today - timedelta(days=6)
+        habit = Habit.objects.create(
+            user=self.user, title="Read", start_date=week_ago
+        )
+        HabitCompletion.objects.create(habit=habit, date=today, completed=True)
+
+        context = get_weekly_report_context(self.user, week_ago, today)
+
+        self.assertAlmostEqual(context["habit_percentage"], 14.29, places=2)

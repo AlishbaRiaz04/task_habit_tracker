@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import Habit, HabitCompletion, Task
+from .models import Habit, Task
 
 
 def get_weekly_report_context(user, start_date, end_date):
@@ -21,18 +21,28 @@ def get_weekly_report_context(user, start_date, end_date):
         if total_tasks > 0 else 0
     )
 
-    completion_records = HabitCompletion.objects.filter(
-        habit__user=user,
-        date__range=(start_date, end_date)
+    last_day = min(end_date, timezone.localdate())
+
+    habits = Habit.objects.filter(
+        user=user,
+        is_active=True,
+        start_date__lte=last_day,
     )
 
-    total_records = completion_records.count()
-    completed_records = completion_records.filter(completed=True).count()
-    incomplete_records = completion_records.filter(completed=False).count()
+    expected_days = 0
+    completed_days = 0
+
+    for habit in habits:
+        first_day = max(habit.start_date, start_date)
+        expected_days += (last_day - first_day).days + 1
+        completed_days += habit.completion_records.filter(
+            completed=True,
+            date__range=(first_day, last_day),
+        ).count()
 
     habit_percentage = (
-        (completed_records / total_records) * 100
-        if total_records > 0 else 0
+        (completed_days / expected_days) * 100
+        if expected_days > 0 else 0
     )
 
     active_habits = Habit.objects.filter(
@@ -47,9 +57,9 @@ def get_weekly_report_context(user, start_date, end_date):
         "completed_tasks": completed_tasks,
         "pending_tasks": pending_tasks,
         "task_percentage": task_percentage,
-        "total_records": total_records,
-        "completed_records": completed_records,
-        "incomplete_records": incomplete_records,
+        "total_records": expected_days,
+        "completed_records": completed_days,
+        "incomplete_records": expected_days - completed_days,
         "habit_percentage": habit_percentage,
         "active_habits": active_habits,
     }
