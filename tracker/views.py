@@ -106,8 +106,10 @@ def toggle_task(request, pk):
             task.completed_at = timezone.localdate()
         else:
             task.completed_at = None
-
         task.save()
+
+        if request.headers.get("HX-Request"):
+            return render(request, "tracker/partials/task_item.html", {"task": task})
 
     return redirect("task_list")
 

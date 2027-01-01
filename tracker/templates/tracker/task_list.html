@@ -4,33 +4,8 @@
 
 {% block content %}
 {% for task in tasks %}
-    <a href="{% url 'update_task' task.pk %}">Edit</a>
-    <h2>{{ task.title }}</h2>
-    {% if task.description %}
-        <p>{{ task.description }}</p>
-    {% endif %}
-    <span>{{ task.priority }}</span>
-    <p>{{ task.due_date }}</p>
-    {% if task.is_completed %}
-        <p>Completed</p>
-    {% else %}
-        <p>Not completed</p>
-    {% endif %}
-    <a href="{% url 'delete_task' task.pk %}">Delete</a>
-
-    <form method="POST" action="{% url 'toggle_task' task.pk %}">
-    {% csrf_token %}
-
-    {% if task.is_completed %}
-        <button type="submit">Undo</button>
-    {% else %}
-        <button type="submit">Complete</button>
-    {% endif %}
-</form>
-
+    {% include "tracker/partials/task_item.html" %}
 {% empty %}
     <p>You have no tasks yet.</p>
-
 {% endfor %}
-
 {% endblock %}
