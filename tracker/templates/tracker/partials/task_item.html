@@ -1,31 +1,22 @@
-<div id="task-{{ task.pk }}">
-    <a href="{% url 'update_task' task.pk %}">Edit</a>
-    <h2>{{ task.title }}</h2>
+<div id="task-{{ task.pk }}" class="task-card{% if task.is_completed %} done{% endif %}">
+    <div class="card-top">
+        <h2>{{ task.title }}</h2>
+        <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+    </div>
 
-    <button type="button" hx-get="{% url 'edit_title' task.pk %}?form=1"
-        hx-target="#task-{{ task.pk }}" hx-swap="outerHTML">Rename</button>
+    {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+    <p class="meta">Due {{ task.due_date }} · {% if task.is_completed %}Completed{% else %}Not completed{% endif %}</p>
 
-    {% if task.description %}
-        <p>{{ task.description }}</p>
-    {% endif %}
-    <span>{{ task.priority }}</span>
-    <p>{{ task.due_date }}</p>
-    {% if task.is_completed %}
-        <p>Completed</p>
-    {% else %}
-        <p>Not completed</p>
-    {% endif %}
-    <a href="{% url 'delete_task' task.pk %}">Delete</a>
-
-    <form method="POST" action="{% url 'toggle_task' task.pk %}"
-          hx-post="{% url 'toggle_task' task.pk %}"
-          hx-target="#task-{{ task.pk }}"
-          hx-swap="outerHTML">
-        {% csrf_token %}
-        {% if task.is_completed %}
-            <button type="submit">Undo</button>
-        {% else %}
-            <button type="submit">Complete</button>
-        {% endif %}
-    </form>
+    <div class="card-actions">
+        <form method="POST" action="{% url 'toggle_task' task.pk %}"
+              hx-post="{% url 'toggle_task' task.pk %}"
+              hx-target="#task-{{ task.pk }}" hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit">{% if task.is_completed %}Undo{% else %}Complete{% endif %}</button>
+        </form>
+        <button type="button" class="quiet" hx-get="{% url 'edit_title' task.pk %}?form=1"
+                hx-target="#task-{{ task.pk }}" hx-swap="outerHTML">Rename</button>
+        <a href="{% url 'update_task' task.pk %}">Edit details</a>
+        <a href="{% url 'delete_task' task.pk %}" class="danger">Delete</a>
+    </div>
 </div>

@@ -14,83 +14,76 @@
 
     {% block extra_css %}{% endblock %}
 </head>
-
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-theme="{% if user.is_authenticated and user.profile.dark_mode %}dark{% else %}light{% endif %}">
 
-    <header class="site-header">
-        <nav class="navbar">
+<header class="appbar">
+    <a href="{% url 'dashboard' %}" class="logo">Task &amp; Habit Tracker</a>
 
-            <a href="{% url 'task_list' %}" class="brand">
-                Task & Habit Tracker
-            </a>
+    {% if user.is_authenticated %}
+        <div class="appbar-right">
+            <form method="post" action="{% url 'toggle_dark_mode' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="theme-toggle-button">
+                    {% if user.profile.dark_mode %}Light mode{% else %}Dark mode{% endif %}
+                </button>
+            </form>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Log out</button>
+            </form>
+        </div>
+    {% endif %}
+</header>
 
-            <div class="nav-links">
-                {% if user.is_authenticated %}
+<div class="app">
 
-                    <a href="{% url 'task_list' %}">Tasks</a>
-                    <a href="{% url 'create_task' %}">Add Task</a>
-                    <a href="{% url 'habit_list' %}">Habits</a>
-                    <a href="{% url 'daily_habit_checklist' %}">Daily Checklist</a>
-                    <a href="{% url 'calendar' %}">Calendar</a>
-                    <a href="{% url 'task_chart' %}">Task Progress</a>
-                    <a href="{% url 'habit_chart' %}">Habit Progress</a>
-                    <a href="{% url 'weekly_report' %}">Weekly Report</a>
-                    <a href="{% url 'weekly_productivity_chart' %}">Weekly Productivity</a>
-                    <form method="post" action="{% url 'toggle_dark_mode' %}" class="theme-toggle-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-
-                        <button type="submit" class="theme-toggle-button">
-                            {% if user.profile.dark_mode %}
-                                Light Mode
-                            {% else %}
-                                Dark Mode
-                            {% endif %}
-                        </button>
-                    </form>
-
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="logout-button">
-                            Logout
-                        </button>
-                    </form>
-
-                {% else %}
-
-                    <a href="{% url 'login' %}">Login</a>
-                    <a href="{% url 'register' %}" class="register-link">
-                        Register
-                    </a>
-
-                {% endif %}
-            </div>
-
+    <aside class="sidebar">
+        {% with page=request.resolver_match.url_name %}
+        <nav>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}class="current"{% endif %}>Dashboard</a>
+                <h4>Tasks</h4>
+                <a href="{% url 'task_list' %}" {% if page == 'task_list' %}class="current"{% endif %}>My tasks</a>
+                <a href="{% url 'calendar' %}" {% if page == 'calendar' %}class="current"{% endif %}>Calendar</a>
+                <h4>Habits</h4>
+                <a href="{% url 'habit_list' %}" {% if page == 'habit_list' %}class="current"{% endif %}>My habits</a>
+                <a href="{% url 'daily_habit_checklist' %}" {% if page == 'daily_habit_checklist' %}class="current"{% endif %}>Daily checklist</a>
+                <h4>Reports</h4>
+                <a href="{% url 'weekly_report' %}" {% if page == 'weekly_report' %}class="current"{% endif %}>Weekly report</a>
+                <a href="{% url 'weekly_productivity_chart' %}" {% if page == 'weekly_productivity_chart' %}class="current"{% endif %}>Productivity</a>
+                <a href="{% url 'task_chart' %}" {% if page == 'task_chart' %}class="current"{% endif %}>Task progress</a>
+                <a href="{% url 'habit_chart' %}" {% if page == 'habit_chart' %}class="current"{% endif %}>Habit progress</a>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
         </nav>
-    </header>
+        {% endwith %}
+
+        {% if user.is_authenticated %}
+            <div class="sidebar-user">
+                <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+                <span class="name">{{ user.username }}</span>
+            </div>
+        {% endif %}
+    </aside>
 
     <main class="main-content">
-
         {% if messages %}
             <div class="messages">
                 {% for message in messages %}
-                    <div class="message {{ message.tags }}">
-                        {{ message }}
-                    </div>
+                    <div class="message {{ message.tags }}">{{ message }}</div>
                 {% endfor %}
             </div>
         {% endif %}
 
-        {% block content %}
-        {% endblock %}
-
+        {% block content %}{% endblock %}
     </main>
 
-    <footer class="site-footer">
-        <p>Task & Habit Tracker</p>
-    </footer>
+</div>
 
-    {% block extra_js %}{% endblock %}
+{% block extra_js %}{% endblock %}
 
 </body>
 </html>

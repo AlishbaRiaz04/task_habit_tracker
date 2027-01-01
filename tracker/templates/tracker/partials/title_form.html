@@ -1,4 +1,4 @@
-<form id="task-{{ task.pk }}" method="POST" action="{% url 'edit_title' task.pk %}"
+<form id="task-{{ task.pk }}" class="task-card" method="POST" action="{% url 'edit_title' task.pk %}"
       hx-post="{% url 'edit_title' task.pk %}" hx-swap="outerHTML">
     {% csrf_token %}
     <input name="title" value="{{ task.title }}" maxlength="100" required>

@@ -1,14 +1,17 @@
-
 {% extends "tracker/base.html" %}
 
+{% block title %}Daily Checklist{% endblock %}
+
 {% block content %}
+<div class="page-header">
+    <h1>Today's Habit Checklist</h1>
+</div>
 
-<h2>Today's Habit Checklist</h2>
-
-{% for habit in habits %}
-    {% include "tracker/partials/habit_item.html" %}
-{% empty %}
-    <p>You don't have any active habits yet.</p>
-{% endfor %}
-
+<div class="card-grid">
+    {% for habit in habits %}
+        {% include "tracker/partials/habit_item.html" %}
+    {% empty %}
+        <p>You don't have any active habits yet.</p>
+    {% endfor %}
+</div>
 {% endblock %}

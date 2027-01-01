@@ -123,88 +123,8 @@ a:hover {
 
 
 /* =====================================
-   2. HEADER AND NAVIGATION
-===================================== */
-
-.site-header {
-    background-color: var(--header-bg);
-    box-shadow: var(--shadow);
-}
-
-.navbar {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 16px 24px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
-
-.brand {
-    color: var(--yellow);
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.brand:hover {
-    color: var(--white);
-}
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-}
-
-.nav-links a {
-    color: var(--nav-text);
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-.nav-links a:hover {
-    color: var(--yellow);
-}
-
-.nav-links form {
-    margin: 0;
-}
-
-.register-link {
-    background-color: var(--yellow);
-    color: var(--coffee-dark) !important;
-    padding: 8px 16px;
-    border-radius: 7px;
-}
-
-.register-link:hover {
-    background-color: var(--yellow-dark);
-}
-
-/* Dark mode toggle button */
-.theme-toggle-button {
-    background-color: var(--yellow);
-    color: var(--coffee-dark);
-}
-
-.theme-toggle-button:hover {
-    background-color: var(--yellow-dark);
-    transform: translateY(-1px);
-}
-
-
-/* =====================================
    3. MAIN CONTENT
 ===================================== */
-
-.main-content {
-    width: 90%;
-    max-width: 1100px;
-    min-height: 75vh;
-    margin: 35px auto;
-}
 
 h1,
 h2,
@@ -434,23 +354,6 @@ tr:hover td {
 
 
 /* =====================================
-   10. FOOTER
-===================================== */
-
-.site-footer {
-    background-color: var(--header-bg);
-    text-align: center;
-    padding: 18px;
-    margin-top: 50px;
-}
-
-.site-footer p {
-    color: var(--yellow);
-    margin: 0;
-}
-
-
-/* =====================================
    11. CALENDAR
 ===================================== */
 
@@ -506,42 +409,219 @@ tr:hover td {
 
 
 /* =====================================
-   12. RESPONSIVE DESIGN
+   11. APP LAYOUT
+===================================== */
+
+.appbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    background: var(--header-bg);
+}
+
+.appbar .logo,
+.appbar .logo:hover {
+    color: var(--yellow);
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.appbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--nav-text);
+}
+
+.appbar-right form { margin: 0; }
+
+.app { display: flex; align-items: flex-start; }
+
+.sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 8px 12px;
+    background: var(--white);
+    border-right: 1px solid var(--beige);
+}
+
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar nav { display: flex; flex-direction: column; }
+.sidebar h4 { margin: 14px 12px 4px; font-size: 13px; color: var(--text-muted); }
+.sidebar nav a { color: var(--text-dark); padding: 6px 12px; border-radius: 8px; }
+.sidebar nav a:hover { background: var(--beige); }
+
+.sidebar nav a.current {
+    background: var(--nav-button-bg);
+    color: var(--nav-button-text);
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 32px;
+}
+
+/* Page headings */
+.main-content h1,
+.main-content > h2:first-of-type {
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    font-size: 26px;
+    border-bottom: 2px solid var(--beige);
+}
+
+/* Charts fit the screen */
+.chart-container {
+    position: relative;
+    height: calc(100vh - 340px);
+    min-height: 260px;
+}
+
+.page-container > p { display: inline-block; margin: 0 24px 10px 0; }
+
+
+/* =====================================
+   12. SMALL SCREENS
 ===================================== */
 
 @media (max-width: 700px) {
+    .app { flex-direction: column; align-items: stretch; }
 
-    .navbar {
-        flex-direction: column;
-        align-items: flex-start;
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
     }
 
-    .nav-links {
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .main-content {
-        width: 94%;
-        margin: 22px auto;
-    }
-
-    h1 {
-        font-size: 27px;
-    }
-
-    h2 {
-        font-size: 23px;
-    }
+    .appbar { padding: 0 12px; }
+    .appbar-right span { display: none; }
+    .main-content { padding: 20px 16px; }
 
     .card,
     .task-card,
-    .habit-card {
-        padding: 16px;
-    }
+    .habit-card { padding: 16px; }
 
     table {
         display: block;
         overflow-x: auto;
     }
+}
+
+
+/* =====================================
+   13. PAGE HEADERS, CARDS, DASHBOARD
+===================================== */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--beige);
+}
+
+.main-content .page-header h1 { margin: 0; padding: 0; border: 0; }
+
+/* Sidebar footer with the user name */
+.sidebar { display: flex; flex-direction: column; overflow: hidden; }
+.sidebar nav { flex: 1; min-height: 0; flex-wrap: nowrap; overflow-y: auto; scrollbar-width: none; }
+.sidebar nav::-webkit-scrollbar { display: none; }
+.sidebar nav a, .sidebar h4 { flex-shrink: 0; }
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 8px 6px;
+    border-top: 1px solid var(--beige);
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--nav-button-bg);
+    color: var(--nav-button-text);
+    font-weight: bold;
+}
+
+.sidebar-user .name { overflow: hidden; text-overflow: ellipsis; }
+
+/* Cards in parallel */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.card-grid > * { margin: 0; display: flex; flex-direction: column; }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card-top h2, .card-top h3 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; }
+.card-actions form, .card-grid form { margin: 0; }
+.card-actions .danger { color: var(--danger); }
+.meta { font-size: 14px; }
+
+.badge {
+    padding: 2px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.badge.priority-high { background: var(--error-bg); color: var(--error-text); }
+.badge.priority-low { background: var(--success-bg); color: var(--success-text); }
+
+.task-card { border-left: 5px solid var(--coffee); }
+.habit-card { border-top: 5px solid var(--coffee-light); }
+.task-card.done { border-left-color: var(--success); }
+.habit-card.done { border-top-color: var(--success); }
+.task-card.done h2 { text-decoration: line-through; opacity: 0.6; }
+.streak { font-size: 20px; font-weight: bold; color: var(--heading-color); }
+
+button.quiet { background: transparent; color: var(--coffee); border: 1px solid var(--beige); }
+button.quiet:hover { background: var(--beige); color: var(--text-dark); }
+
+/* Add task popup */
+dialog {
+    width: min(460px, 92vw);
+    border: 1px solid var(--beige);
+    border-radius: var(--radius);
+    padding: 24px;
+    background: var(--white);
+    color: var(--text-dark);
+}
+
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog h2 { margin-top: 0; font-size: 21px; }
+
+/* Dashboard: two charts in a row, productivity full width */
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.dashboard-grid .card { margin: 0; min-width: 0; }
+.dashboard-grid .wide { grid-column: 1 / -1; }
+.dashboard-grid h2 { margin: 0; font-size: 19px; }
+.chart-box { position: relative; height: 250px; }
+
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
 }

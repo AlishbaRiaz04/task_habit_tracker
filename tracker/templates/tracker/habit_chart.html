@@ -4,7 +4,7 @@
 {% block title %}Habit Progress{% endblock %}
 
 {% block content %}
-< class="page-container">
+<div class="page-container">
     <h1>Habit Progress</h1>
 
     <p>Total Active Habits: {{ total_habits }}</p>
@@ -23,11 +23,12 @@
         {% endif %}
     </div>
 
+</div>
 {% endblock %}
 
 {% block extra_js %}
 {% if total_habits > 0 %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
     const chartData = JSON.parse(
@@ -55,6 +56,7 @@
 
         options: {
             responsive: true,
+            maintainAspectRatio: false,
 
             plugins: {
                 legend: {

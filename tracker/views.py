@@ -15,7 +15,12 @@ from django.views.decorators.http import require_POST
 
 from .forms import HabitForm, RegisterForm, TaskForm
 from .models import Habit, HabitCompletion, Profile, Task
-from .services import get_weekly_report_context
+from .services import (
+    get_habit_progress,
+    get_task_progress,
+    get_weekly_productivity,
+    get_weekly_report_context,
+)
 from .tasks import send_weekly_report_email_task
 
 
@@ -34,11 +39,14 @@ def task_list(request):
         .order_by("is_completed", "due_date", "priority_order")
     )
 
-    return render(request, "tracker/task_list.html", {"tasks": tasks})
+    return render(request, "tracker/task_list.html", {
+        "tasks": tasks,
+        "form": TaskForm(),
+    })
 
 def register(request):
     if request.user.is_authenticated:
-        return redirect("task_list")
+        return redirect("dashboard")
 
     if request.method == "POST":
         form = RegisterForm(request.POST)
@@ -48,7 +56,7 @@ def register(request):
                 user = form.save()
 
             login(request, user)
-            return redirect("task_list")
+            return redirect("dashboard")
 
     else:
         form = RegisterForm()
@@ -433,143 +441,36 @@ def toggle_dark_mode(request):
     return redirect("task_list")
 
 @login_required
+def dashboard(request):
+    return render(request, "tracker/dashboard.html", {
+        "tasks": get_task_progress(request.user),
+        "habits": get_habit_progress(request.user),
+        "weekly": get_weekly_productivity(request.user),
+    })
+
+
+@login_required
 def task_chart(request):
-    total_tasks = Task.objects.filter(
-        user=request.user
-    ).count()
-
-    completed_tasks = Task.objects.filter(
-        user=request.user,
-        is_completed=True
-    ).count()
-
-    pending_tasks = Task.objects.filter(
-        user=request.user,
-        is_completed=False
-    ).count()
-
-    context = {
-        "total_tasks": total_tasks,
-        "completed_tasks": completed_tasks,
-        "pending_tasks": pending_tasks,
-
-        "chart_data": {
-            "completed": completed_tasks,
-            "pending": pending_tasks,
-        },
-    }
-
-    return render(request, "tracker/task_chart.html", context)
-
+    return render(
+        request,
+        "tracker/task_chart.html",
+        get_task_progress(request.user),
+    )
 
 @login_required
 def habit_chart(request):
-    today = timezone.localdate()
-
-    total_habits = Habit.objects.filter(
-        user=request.user,
-        is_active=True,
-        start_date__lte=today,
-    ).count()
-
-    completed_habits = HabitCompletion.objects.filter(
-        habit__user=request.user,
-        habit__is_active=True,
-        habit__start_date__lte=today,
-        date=today,
-        completed=True,
-    ).count()
-
-    pending_habits = total_habits - completed_habits
-
-    context = {
-        "total_habits": total_habits,
-        "completed_habits": completed_habits,
-        "pending_habits": pending_habits,
-        "chart_data": {
-            "completed": completed_habits,
-            "pending": pending_habits,
-        },
-    }
-
-    return render(request, "tracker/habit_chart.html", context)
-
+    return render(
+        request,
+        "tracker/habit_chart.html",
+        get_habit_progress(request.user),
+    )
 
 @login_required
 def weekly_productivity_chart(request):
-    today = timezone.localdate()
-
-    start_date = today - timedelta(days=today.weekday())
-    end_date = start_date + timedelta(days=6)
-
-    task_counts = (
-        Task.objects.filter(
-            user=request.user,
-            is_completed=True,
-            completed_at__range=(start_date, end_date),
-        )
-        .annotate(day=TruncDay("completed_at"))
-        .values("day")
-        .annotate(total=Count("id"))
-    )
-
-    habit_counts = (
-        HabitCompletion.objects.filter(
-            habit__user=request.user,
-            completed=True,
-            date__range=(start_date, end_date),
-        )
-        .values("date")
-        .annotate(total=Count("id"))
-    )
-
-    task_data = {
-        item["day"]: item["total"]
-        for item in task_counts
-    }
-
-    habit_data = {
-        item["date"]: item["total"]
-        for item in habit_counts
-    }
-
-    weekly_labels = []
-    weekly_tasks = []
-    weekly_habits = []
-
-    for day_offset in range(7):
-        current_date = start_date + timedelta(days=day_offset)
-
-        weekly_labels.append(current_date.strftime("%A"))
-        weekly_tasks.append(task_data.get(current_date, 0))
-        weekly_habits.append(habit_data.get(current_date, 0))
-
-    best = (
-        HabitCompletion.objects.filter(habit__user=request.user, completed=True)
-        .annotate(weekday=ExtractWeekDay("date"))
-        .values("weekday")
-        .annotate(total=Count("id"))
-        .order_by("-total", "weekday")
-        .first()
-    )
-    day_names=["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    best_day=day_names[best["weekday"]-1] if best else None
-    context = {
-        "start_date": start_date,
-        "end_date": end_date,
-        "chart_data": {
-            "labels": weekly_labels,
-            "tasks": weekly_tasks,
-            "habits": weekly_habits,
-
-        },
-        "best_day": best_day,
-    }
-
     return render(
         request,
         "tracker/weekly_productivity_chart.html",
-        context,
+        get_weekly_productivity(request.user),
     )
 
 @login_required

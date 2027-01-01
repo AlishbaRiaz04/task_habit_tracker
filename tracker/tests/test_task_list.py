@@ -25,7 +25,7 @@ class TaskListOrderTests(TestCase):
     def test_home_redirects_to_task_list(self):
         response = self.client.get("/")
 
-        self.assertRedirects(response, reverse("task_list"))
+        self.assertRedirects(response, reverse("dashboard"))
 
     def test_tasks_are_sorted(self):
         self.add("done", days=-1, done=True)

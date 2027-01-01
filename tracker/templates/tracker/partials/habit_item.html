@@ -1,4 +1,4 @@
-<div id="habit-{{ habit.id }}">
+<div id="habit-{{ habit.id }}" class="habit-card{% if habit.is_completed_today %} done{% endif %}">
     <h3>{{ habit.title }}</h3>
 
     {% if habit.is_completed_today %}

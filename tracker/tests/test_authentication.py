@@ -12,6 +12,7 @@ class AuthenticationTests(TestCase):
         self.login_url = reverse("login")
         self.logout_url = reverse("logout")
         self.task_list_url = reverse("task_list")
+        self.dashboard_url = reverse("dashboard")
 
         self.user = User.objects.create_user(
             username="testuser",
@@ -42,7 +43,7 @@ class AuthenticationTests(TestCase):
                 username="newuser", email="test@gmail.com"
             ).exists()
         )
-        self.assertRedirects(response, self.task_list_url)
+        self.assertRedirects(response, self.dashboard_url)
 
     def test_profile_is_created_during_registration(self):
         self.client.post(self.register_url, {
@@ -114,7 +115,7 @@ class AuthenticationTests(TestCase):
             "password": "testpassword123",
         })
 
-        self.assertRedirects(response, self.task_list_url)
+        self.assertRedirects(response, self.dashboard_url)
 
         self.assertTrue(
             self.client.session.get("_auth_user_id")
