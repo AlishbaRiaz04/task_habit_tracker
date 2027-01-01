@@ -1,5 +1,7 @@
-from .models import Task, Habit
 from django import forms
+
+from .models import Habit, Task
+
 
 class TaskForm(forms.ModelForm):
     class Meta:

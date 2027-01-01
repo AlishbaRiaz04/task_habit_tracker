@@ -1,10 +1,11 @@
-from django.db import IntegrityError, transaction
-from django.test import TestCase
 from datetime import date
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.test import TestCase
 
-from tracker.models import Task, Habit, HabitCompletion, Profile
+from tracker.models import Habit, HabitCompletion, Profile, Task
 
 User=get_user_model()
 class TaskModelTest(TestCase):
@@ -125,13 +126,12 @@ class HabitCompletionModelTest(TestCase):
         self.assertFalse(habitcompletion.completed)
 
     def test_duplicate_completion_for_same_date_is_rejected(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                HabitCompletion.objects.create(
-                    habit=self.habit,
-                    date=date(2026, 12, 30),
-                    completed=False,
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            HabitCompletion.objects.create(
+                habit=self.habit,
+                date=date(2026, 12, 30),
+                completed=False,
+            )
 
     def test_same_habit_can_have_completion_records_with_different_dates(self):
         completion=HabitCompletion.objects.create(

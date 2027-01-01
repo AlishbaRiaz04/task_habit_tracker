@@ -5,8 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from tracker.models import Task, Habit, HabitCompletion
-
+from tracker.models import Habit, HabitCompletion, Task
 
 User = get_user_model()
 

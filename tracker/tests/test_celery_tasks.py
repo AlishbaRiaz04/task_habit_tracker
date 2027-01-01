@@ -1,11 +1,9 @@
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from unittest.mock import patch, call
 
-from tracker.tasks import send_scheduled_weekly_reports
-from tracker.tasks import send_weekly_report_email_task
+from tracker.tasks import send_scheduled_weekly_reports, send_weekly_report_email_task
 
 User = get_user_model()
 

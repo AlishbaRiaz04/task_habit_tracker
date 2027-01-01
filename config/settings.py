@@ -1,8 +1,9 @@
 
-from pathlib import Path
 import os
-from dotenv import load_dotenv
+from pathlib import Path
+
 from celery.schedules import crontab
+from dotenv import load_dotenv
 
 load_dotenv()
 

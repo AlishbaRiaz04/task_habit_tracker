@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import Task, Habit, HabitCompletion
+from .models import Habit, HabitCompletion, Task
 
 
 def get_weekly_report_context(user, start_date, end_date):

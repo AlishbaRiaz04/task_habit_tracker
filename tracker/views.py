@@ -1,24 +1,23 @@
 import calendar
+from collections import defaultdict
 from datetime import date, timedelta
-from django.contrib import messages
-from django.db.models import Count
-from django.db.models.functions import TruncDay, ExtractWeekDay
 
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.db.models import Count
+from django.db.models.functions import ExtractWeekDay, TruncDay
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from collections import defaultdict
 from django.utils.http import url_has_allowed_host_and_scheme
-
-from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from .models import Task, Profile, Habit, HabitCompletion
-from .forms import TaskForm, HabitForm
-from .tasks import send_weekly_report_email_task
+from .forms import HabitForm, TaskForm
+from .models import Habit, HabitCompletion, Profile, Task
 from .services import get_weekly_report_context
+from .tasks import send_weekly_report_email_task
 
 
 @login_required

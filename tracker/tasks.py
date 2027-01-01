@@ -14,12 +14,10 @@ def send_weekly_report_email_task(user_id, context):
     return send_weekly_report_email(user, context)
 
 from celery import shared_task
-from django.contrib.auth import get_user_model
 
-from .utils import send_weekly_report_email
 from .services import (
-    get_weekly_report_context,
     get_previous_week_dates,
+    get_weekly_report_context,
 )
 
 
