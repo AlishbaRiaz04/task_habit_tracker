@@ -1,3 +1,5 @@
+from datetime import date
+from smtplib import SMTPException
 from unittest.mock import call, patch
 
 from django.contrib.auth import get_user_model
@@ -14,99 +16,49 @@ class WeeklyReportCeleryTaskTest(TestCase):
         self.user = User.objects.create_user(
             username="bob",
             password="testpass123",
-            email="bob@example.com"
+            email="bob@example.com",
         )
 
-        self.context = {
-            "start_date": "2026-12-28",
-            "end_date": "2027-01-03",
-            "total_tasks": 5,
-            "completed_tasks": 3,
-            "pending_tasks": 2,
-            "task_percentage": 60,
-            "active_habits": 2,
-            "total_records": 10,
-            "completed_records": 8,
-            "incomplete_records": 2,
-            "habit_percentage": 80,
-        }
-
     @patch("tracker.tasks.send_weekly_report_email")
-    def test_task_retrieves_user_and_sends_email(self, mock_send_email):
-
+    def test_task_builds_report_and_sends_email(self, mock_send_email):
         send_weekly_report_email_task.run(
-            self.user.id,
-            self.context
+            self.user.id, "2026-12-28", "2027-01-03"
         )
 
-        mock_send_email.assert_called_once_with(
-            self.user,
-            self.context
-        )
+        user, context = mock_send_email.call_args.args
+        self.assertEqual(user, self.user)
+        self.assertEqual(context["start_date"], "2026-12-28")
+        self.assertEqual(context["total_tasks"], 0)
 
-    @patch("tracker.tasks.send_weekly_report_email")
-    @patch("tracker.tasks.get_weekly_report_context")
+    @patch("tracker.tasks.send_weekly_report_email_task.delay")
     @patch("tracker.tasks.get_previous_week_dates")
-    def test_scheduled_task_sends_reports_to_users_with_emails(
-            self,
-            mock_get_dates,
-            mock_get_context,
-            mock_send_email
+    def test_scheduled_task_queues_one_task_per_user(
+        self, mock_get_dates, mock_delay
     ):
-        from datetime import date
-
-        start_date = date(2026, 12, 28)
-        end_date = date(2027, 1, 3)
-
-        mock_get_dates.return_value = (start_date, end_date)
-
-        mock_get_context.return_value = {
-            "total_tasks": 2,
-            "completed_tasks": 1,
-            "pending_tasks": 1,
-            "task_percentage": 50,
-        }
-
+        mock_get_dates.return_value = (date(2026, 12, 28), date(2027, 1, 3))
         other_user = User.objects.create_user(
             username="alice",
             password="testpass123",
-            email="alice@example.com"
+            email="alice@example.com",
         )
 
         send_scheduled_weekly_reports.run()
 
-        self.assertEqual(mock_send_email.call_count, 2)
-
-        mock_send_email.assert_has_calls([
-            call(
-                self.user,
-                {
-                    "total_tasks": 2,
-                    "completed_tasks": 1,
-                    "pending_tasks": 1,
-                    "task_percentage": 50,
-                    "start_date": "2026-12-28",
-                    "end_date": "2027-01-03",
-                }
-            ),
-            call(
-                other_user,
-                {
-                    "total_tasks": 2,
-                    "completed_tasks": 1,
-                    "pending_tasks": 1,
-                    "task_percentage": 50,
-                    "start_date": "2026-12-28",
-                    "end_date": "2027-01-03",
-                }
-            ),
+        self.assertEqual(mock_delay.call_count, 2)
+        mock_delay.assert_has_calls([
+            call(self.user.id, "2026-12-28", "2027-01-03"),
+            call(other_user.id, "2026-12-28", "2027-01-03"),
         ], any_order=True)
 
-    @patch("tracker.tasks.send_weekly_report_email")
-    def test_scheduled_task_skips_users_without_email(self, mock_send_email):
+    @patch("tracker.tasks.send_weekly_report_email_task.delay")
+    def test_scheduled_task_skips_users_without_email(self, mock_delay):
         self.user.email = ""
         self.user.save()
 
         send_scheduled_weekly_reports.run()
 
-        mock_send_email.assert_not_called()
+        mock_delay.assert_not_called()
+
+    def test_email_task_retries_email_errors(self):
+        self.assertIn(SMTPException, send_weekly_report_email_task.autoretry_for)
+        self.assertEqual(send_weekly_report_email_task.max_retries, 3)

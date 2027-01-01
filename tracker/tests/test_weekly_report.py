@@ -146,18 +146,10 @@ class WeeklyReportTest(TestCase):
         response = self.client.post(reverse("weekly_report"))
 
         self.assertEqual(response.status_code, 302)
-        mock_delay.assert_called_once()
-
-        args, kwargs = mock_delay.call_args
-
-        self.assertEqual(args[0], self.user.id)
-        self.assertEqual(
-            args[1]["start_date"],
-            self.start_date.isoformat()
-        )
-        self.assertEqual(
-            args[1]["end_date"],
-            self.end_date.isoformat()
+        mock_delay.assert_called_once_with(
+            self.user.id,
+            self.start_date.isoformat(),
+            self.end_date.isoformat(),
         )
 
     def test_habit_percentage_uses_expected_days(self):

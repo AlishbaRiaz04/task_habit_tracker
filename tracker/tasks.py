@@ -1,24 +1,30 @@
+from datetime import date
+from smtplib import SMTPException
 
 from celery import shared_task
 from django.contrib.auth import get_user_model
 
+from .services import get_previous_week_dates, get_weekly_report_context
 from .utils import send_weekly_report_email
 
 
-@shared_task
-def send_weekly_report_email_task(user_id, context):
-    User = get_user_model()
+@shared_task(
+    autoretry_for=(SMTPException, OSError),
+    retry_backoff=60,
+    max_retries=3,
+)
+def send_weekly_report_email_task(user_id, start_date, end_date):
+    user = get_user_model().objects.get(pk=user_id)
 
-    user = User.objects.get(pk=user_id)
+    context = get_weekly_report_context(
+        user,
+        date.fromisoformat(start_date),
+        date.fromisoformat(end_date),
+    )
+    context["start_date"] = start_date
+    context["end_date"] = end_date
 
     return send_weekly_report_email(user, context)
-
-from celery import shared_task
-
-from .services import (
-    get_previous_week_dates,
-    get_weekly_report_context,
-)
 
 
 @shared_task
@@ -27,21 +33,13 @@ def send_scheduled_weekly_reports():
 
     start_date, end_date = get_previous_week_dates()
 
-    users = User.objects.exclude(email="").iterator()
+    user_ids = User.objects.exclude(email="").values_list("id", flat=True)
 
-    for user in users:
-        context = get_weekly_report_context(
-            user,
-            start_date,
-            end_date
+    for user_id in user_ids.iterator():
+        send_weekly_report_email_task.delay(
+            user_id,
+            start_date.isoformat(),
+            end_date.isoformat(),
         )
 
-        email_context = {
-            **context,
-            "start_date": start_date.isoformat(),
-            "end_date": end_date.isoformat(),
-        }
-
-        send_weekly_report_email(user, email_context)
-
-    return "Scheduled weekly reports processed."
+    return "Scheduled weekly reports queued."

@@ -375,7 +375,8 @@ def weekly_report(request):
 
             send_weekly_report_email_task.delay(
                 request.user.id,
-                email_context
+                start_date.isoformat(),
+                end_date.isoformat(),
             )
 
             messages.success(
