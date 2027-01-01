@@ -14,10 +14,10 @@
         {{ end_date|date:"d M Y" }}
     </p>
 
-    <h2>Task Summary</h2>
+    <h2>Tasks Due This Week</h2>
 
     <div class="report-card">
-        <p>Total Tasks: {{ total_tasks }}</p>
+        <p>Total Due: {{ total_tasks }}</p>
         <p>Completed: {{ completed_tasks }}</p>
         <p>Pending: {{ pending_tasks }}</p>
         <p>Completion: {{ task_percentage|floatformat:1 }}%</p>
@@ -37,11 +37,6 @@
         <button type="submit">Email Me This Report</button>
     </form>
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
 
 </section>
 {% endblock %}
