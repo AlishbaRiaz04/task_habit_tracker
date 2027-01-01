@@ -1,5 +1,6 @@
 
 {% extends "tracker/base.html" %}
+{% load static %}
 
 {% block title %}Weekly Productivity{% endblock %}
 
@@ -27,6 +28,7 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'tracker/js/chart_theme.js' %}"></script>
 
 <script>
     const chartData = JSON.parse(

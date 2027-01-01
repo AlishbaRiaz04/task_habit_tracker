@@ -3,6 +3,7 @@
 A Django web app to manage daily tasks and build habits. Each user sees only their own data.
 
 ## Features
+- Dashboard with task, habit and weekly productivity charts
 - Register, log in and log out
 - Create, edit, delete and complete tasks with priorities and due dates
 - Rename and complete tasks without reloading the page (HTMX)

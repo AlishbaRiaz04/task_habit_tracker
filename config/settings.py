@@ -167,6 +167,8 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
+# Give up quickly if Redis is down, so the page does not hang
+CELERY_TASK_PUBLISH_RETRY_POLICY = {"max_retries": 1}
 
 CELERY_BEAT_SCHEDULE = {
     "send-weekly-reports-every-monday": {

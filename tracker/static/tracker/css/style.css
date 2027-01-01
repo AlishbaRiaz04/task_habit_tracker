@@ -625,3 +625,14 @@ dialog h2 { margin-top: 0; font-size: 21px; }
 @media (max-width: 900px) {
     .dashboard-grid { grid-template-columns: 1fr; }
 }
+
+.report-card {
+    background: var(--white);
+    border: 1px solid var(--beige);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+}
+.card-grid > .report-card { margin: 0; }
+.confirm-card { max-width: 460px; }
+.confirm-card form { margin: 0; padding: 0; border: 0; box-shadow: none; }

@@ -6,12 +6,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Case, Count, IntegerField, Value, When
-from django.db.models.functions import ExtractWeekDay, TruncDay
+from django.http import Http404
+from django.db.models import Case, IntegerField, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from kombu.exceptions import OperationalError
 
 from .forms import HabitForm, RegisterForm, TaskForm
 from .models import Habit, HabitCompletion, Profile, Task
@@ -134,7 +135,7 @@ def toggle_task(request, pk):
 def habit_list(request):
     habits = Habit.objects.filter(
         user=request.user
-    ).order_by("-created_at")
+    ).order_by("-created_at").prefetch_related("completion_records")
 
     return render(
         request,
@@ -215,7 +216,9 @@ def daily_habit_checklist(request):
         start_date__lte=today,
     )
     if request.method == "POST":
-        habit_id = request.POST.get("habit_id")
+        habit_id = request.POST.get("habit_id", "")
+        if not habit_id.isdecimal():
+            raise Http404("Habit not found.")
 
         habit = get_object_or_404(
             Habit,
@@ -294,7 +297,7 @@ def calendar_view(request):
         year = int(request.GET.get("year", today.year))
         month = int(request.GET.get("month", today.month))
 
-        if not 1 <= month <= 12 or not 1 <= year <= 9999:
+        if not 1 <= month <= 12 or not 1 <= year <= 9998:
             raise ValueError
 
     except (ValueError, TypeError):
@@ -393,22 +396,22 @@ def weekly_report(request):
                 "Please add an email address to your account first."
             )
         else:
-            email_context = {
-                **context,
-                "start_date": start_date.isoformat(),
-                "end_date": end_date.isoformat(),
-            }
-
-            send_weekly_report_email_task.delay(
-                request.user.id,
-                start_date.isoformat(),
-                end_date.isoformat(),
-            )
-
-            messages.success(
-                request,
-                "Your weekly report email has been queued successfully!"
-            )
+            try:
+                send_weekly_report_email_task.delay(
+                    request.user.id,
+                    start_date.isoformat(),
+                    end_date.isoformat(),
+                )
+            except OperationalError:
+                messages.error(
+                    request,
+                    "The email could not be queued. Please try again later."
+                )
+            else:
+                messages.success(
+                    request,
+                    "Your weekly report email has been queued successfully!"
+                )
 
         return redirect("weekly_report")
 

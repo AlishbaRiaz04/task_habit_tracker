@@ -8,8 +8,9 @@
 
 <a href="{% url 'habit_list' %}">Back to Habits</a>
 
+<div class="card-grid">
 {% for record in completion_records %}
-    <div>
+    <div class="report-card">
         <p>Date: {{ record.date }}</p>
 
         {% if record.completed %}
@@ -21,5 +22,6 @@
 {% empty %}
     <p>No completion history available yet.</p>
 {% endfor %}
+</div>
 
 {% endblock %}

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count
+from django.db.models import Count, F
 from django.db.models.functions import ExtractWeekDay, TruncDay
 from django.utils import timezone
 
@@ -31,16 +31,16 @@ def get_weekly_report_context(user, start_date, end_date):
         start_date__lte=last_day,
     )
 
-    expected_days = 0
-    completed_days = 0
-
-    for habit in habits:
-        first_day = max(habit.start_date, start_date)
-        expected_days += (last_day - first_day).days + 1
-        completed_days += habit.completion_records.filter(
-            completed=True,
-            date__range=(first_day, last_day),
-        ).count()
+    expected_days = sum(
+        (last_day - max(habit.start_date, start_date)).days + 1
+        for habit in habits
+    )
+    completed_days = HabitCompletion.objects.filter(
+        habit__in=habits,
+        completed=True,
+        date__range=(start_date, last_day),
+        date__gte=F("habit__start_date"),
+    ).count()
 
     habit_percentage = (
         (completed_days / expected_days) * 100

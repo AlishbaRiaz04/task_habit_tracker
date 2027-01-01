@@ -50,13 +50,12 @@ class Habit(models.Model):
     def current_streak(self):
         today = timezone.localdate()
 
-        completed_dates = set(
-            self.completion_records.filter(
-                completed=True,
-                date__gte=self.start_date,
-                date__lte=today,
-            ).values_list("date", flat=True)
-        )
+        # Filter in Python so that prefetched records are reused
+        completed_dates = {
+            record.date
+            for record in self.completion_records.all()
+            if record.completed and self.start_date <= record.date <= today
+        }
 
         current_date = (
             today if today in completed_dates
