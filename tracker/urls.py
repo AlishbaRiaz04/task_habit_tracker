@@ -50,4 +50,5 @@ urlpatterns = [
         views.weekly_productivity_chart,
         name="weekly_productivity_chart",
     ),
+    path("tasks/<int:pk>/title/", views.edit_title, name="edit_title"),
 ]

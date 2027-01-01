@@ -14,8 +14,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body data-theme="{% if user.is_authenticated and user.profile.dark_mode %}dark{% else %}light{% endif %}">
-    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-theme="{% if user.is_authenticated and user.profile.dark_mode %}dark{% else %}light{% endif %}">
 
     <header class="site-header">
         <nav class="navbar">

@@ -1,6 +1,10 @@
 <div id="task-{{ task.pk }}">
     <a href="{% url 'update_task' task.pk %}">Edit</a>
     <h2>{{ task.title }}</h2>
+
+    <button type="button" hx-get="{% url 'edit_title' task.pk %}?form=1"
+        hx-target="#task-{{ task.pk }}" hx-swap="outerHTML">Rename</button>
+
     {% if task.description %}
         <p>{{ task.description }}</p>
     {% endif %}

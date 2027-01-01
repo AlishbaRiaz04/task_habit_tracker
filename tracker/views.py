@@ -552,3 +552,20 @@ def weekly_productivity_chart(request):
         "tracker/weekly_productivity_chart.html",
         context,
     )
+
+@login_required
+def edit_title(request, pk):
+    task = get_object_or_404(Task, pk=pk, user=request.user)
+
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        if title and len(title) <= 100:
+            task.title = title
+            task.save(update_fields=["title"])
+    elif "form" in request.GET:
+        return render(request, "tracker/partials/title_form.html", {"task": task})
+
+    if request.headers.get("HX-Request"):
+        return render(request, "tracker/partials/task_item.html", {"task": task})
+
+    return redirect("task_list")
